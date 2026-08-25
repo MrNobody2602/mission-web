@@ -141,6 +141,11 @@ function StepInformation({
             }}
             maxLength={11}
           />
+          {errors.contact_number && (
+            <p className="text-red-600 text-sm mb-3">
+              {errors.contact_number[0]}
+            </p>
+          )}
         </div>
       </div>
 

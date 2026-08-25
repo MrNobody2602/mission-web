@@ -30,6 +30,7 @@ function RegistrationForm() {
   const selectedChurch = churches.find(
     (c) => c.id === Number(formData.church_id),
   );
+  // const [isTransitioning, setIsTransitioning] = useState(false);
 
   const updateField = (field, value) => {
     setFormData({ ...formData, [field]: value });
@@ -54,6 +55,25 @@ function RegistrationForm() {
       newErrors.email = ["Email is required."];
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = ["Please input a valid email."];
+    }
+    if (!formData.contact_number)
+      newErrors.contact_number = ["Contact number is required."];
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const validateStep2 = () => {
+    const newErrors = {};
+    if (formData.accommodation_provided === null) {
+      newErrors.accommodation_provided = [
+        "Please select an accommodation option.",
+      ];
+    }
+    if (formData.transportation_provided === null) {
+      newErrors.transportation_provided = [
+        "Please select a transportation option.",
+      ];
     }
 
     setErrors(newErrors);
@@ -107,6 +127,10 @@ function RegistrationForm() {
   };
 
   const handleSubmit = async () => {
+    if (!validateStep2()) {
+      return;
+    }
+
     setSubmitting(true);
     setErrors({});
 
@@ -132,22 +156,31 @@ function RegistrationForm() {
     { number: 3, label: "STEP 3. Complete" },
   ];
 
+  // Kani nga function is mao ang naghandle sa transitioning from one page to another
+  // const changeStep = (newStep) => {
+  //   setIsTransitioning(true);
+  //   setTimeout(() => {
+  //     setStep(newStep);
+  //     setIsTransitioning(false);
+  //   }, 150);
+  // };
+
   return (
     <div className="max-w-3xl mx-auto py-10 px-4">
-      <h1 className="text-center text-3xl font-extrabold text-blue-700">
+      <h1 className="text-center text-3xl font-extrabold text-blue-700 animate-fade-in animation-delay-100">
         CHRIST MINDED IN MISSIONS 2026
       </h1>
-      <p className="text-center text-lg font-bold mb-8">
+      <p className="text-center text-lg font-bold mb-8 animate-fade-in animation-delay-200">
         16th World Missions Conference
       </p>
 
-      <div className="flex mb-6">
+      <div className="flex mb-6 animate-fade-in animation-delay-300">
         {steps.map((s) => (
           <div
             key={s.number}
             className={`flex-1 border-b-2 pb-2 text-sm font-semibold 
               ${
-                step === s.number
+                s.number <= step
                   ? "border-blue-700 text-blue-700"
                   : "border-gray-200 text-gray-400"
               }`}
@@ -157,26 +190,36 @@ function RegistrationForm() {
         ))}
       </div>
 
-      {step === 1 && (
-        <StepInformation
-          formData={formData}
-          updateField={updateField}
-          errors={errors}
-          churches={churches}
-          onChurchAdded={handleChurchAdded}
-        />
-      )}
-      {step === 2 && (
-        <StepTransportAccommodation
-          formData={formData}
-          updateField={updateField}
-        />
-      )}
-      {step === 3 && (
-        <StepComplete formData={formData} delegateId={delegateId} />
-      )}
+      <div
+        key={step === 1}
+        // ${isTransitioning ? "opacity-0" : "opacity-100"}
+        className="animate-fade-in animation-delay-400"
+      >
+        {step === 1 && (
+          <StepInformation
+            formData={formData}
+            updateField={updateField}
+            errors={errors}
+            churches={churches}
+            onChurchAdded={handleChurchAdded}
+          />
+        )}
+        {step === 2 && (
+          <StepTransportAccommodation
+            formData={formData}
+            updateField={updateField}
+            errors={errors}
+          />
+        )}
+        {step === 3 && (
+          <StepComplete formData={formData} delegateId={delegateId} />
+        )}
+      </div>
 
-      <div className="flex justify-between mt-6">
+      <div
+        key={step}
+        className="flex justify-between mt-6 animate-fade-in animation-delay-500"
+      >
         <button
           onClick={goBack}
           disabled={step === 1}
