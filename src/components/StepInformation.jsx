@@ -4,9 +4,159 @@ import AddChurchModal from "./AddChurchModal";
 import ChurchComboBox from "./ChurchComboBox";
 import { DESIGNATIONS } from "../constants/designations";
 
+function DelegateFields({
+  delegate,
+  index,
+  updateDelegateField,
+  errors,
+  onRemove,
+  showRemove,
+}) {
+  return (
+    <div className="border border-gray-200 rounded-md p-4 mb-4">
+      <div className="flex justify-between items-center mb-3">
+        <h3 className="text-sm font-semibold text-gray-600">
+          Delegate {index + 1}
+        </h3>
+
+        {showRemove && (
+          <button
+            onClick={onRemove}
+            className="bg-red-700 text-white text-sm px-3 py-2 rounded"
+          >
+            remove
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-3 gap-4 mb-4">
+        <div>
+          <label className="block text-sm mb-1">Designation</label>
+          <select
+            className="w-full border border-gray-300 rounded px-3 py-2"
+            value={delegate.designation}
+            onChange={(e) =>
+              updateDelegateField(index, "designation", e.target.value)
+            }
+          >
+            <option value="">Designation</option>
+            <option value="Pastor">Pastor</option>
+            <option value="Pwife">Pastor's Wife</option>
+            <option value="Missionary">Missionary</option>
+            <option value="Mwife">Missionary's Wife</option>
+            <option value="Staff">Staff</option>
+            <option value="BS">Bible Student</option>
+          </select>
+          {errors[`delegates.${index}.designation`] && (
+            <p className="text-red-600 text-sm mt-1">
+              {errors[`delegates.${index}.designation`][0]}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label className="block text-sm mb-1">Firstname *</label>
+          <input
+            type="text"
+            className="w-full border border-gray-300 rounded px-3 py-2"
+            value={delegate.firstname}
+            onChange={(e) =>
+              updateDelegateField(index, "firstname", e.target.value)
+            }
+          />
+          {errors[`delegates.${index}.firstname`] && (
+            <p className="text-red-600 text-sm mt-1">
+              {errors[`delegates.${index}.firstname`][0]}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label className="block text-sm mb-1">Lastname *</label>
+          <input
+            type="text"
+            className="w-full border border-gray-300 rounded px-3 py-2"
+            value={delegate.lastname}
+            onChange={(e) =>
+              updateDelegateField(index, "lastname", e.target.value)
+            }
+          />
+          {errors[`delegates.${index}.lastname`] && (
+            <p className="text-red-600 text-sm mt-1">
+              {errors[`delegates.${index}.lastname`][0]}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <div>
+          <label className="block text-sm mb-1">Age *</label>
+          <input
+            type="text"
+            className="w-full border border-gray-300 rounded px-3 py-2"
+            value={delegate.age}
+            // KANI NGA FUNCTION IS ONLY FOR A DIGIT ONLY SPECIFICALLY GIVEN AS A VARIBALE NAME
+            // PARA MA AVOID ANG WRONG INPUTS FROM THE USER ESPECIALLY LETTER
+            onChange={(e) => {
+              const digitsOnly = e.target.value.replace(/[^0-9]/g, "");
+              updateDelegateField(index, "age", digitsOnly);
+            }}
+            maxLength={3}
+          />
+          {errors[`delegates.${index}.age`] && (
+            <p className="text-red-600 text-sm mt-1">
+              {errors[`delegates.${index}.age`][0]}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label className="block text-sm mb-1">Email *</label>
+          <input
+            type="text"
+            className="w-full border border-gray-300 rounded px-3 py-2"
+            value={delegate.email}
+            onChange={(e) =>
+              updateDelegateField(index, "email", e.target.value)
+            }
+          />
+          {errors[`delegates.${index}.email`] && (
+            <p className="text-red-600 text-sm mt-1">
+              {errors[`delegates.${index}.email`][0]}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label className="block text-sm mb-1">Contact #</label>
+          <input
+            type="text"
+            className="w-full border border-gray-300 rounded px-3 py-2"
+            value={delegate.contact_number}
+            onChange={(e) => {
+              const digitsOnly = e.target.value.replace(/[^0-9]/g, "");
+              updateDelegateField(index, "contact_number", digitsOnly);
+            }}
+            maxLength={11}
+          />
+          {errors[`delegates.${index}.contact_number`] && (
+            <p className="text-red-600 text-sm mt-1">
+              {errors[`delegates.${index}.contact_number`][0]}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StepInformation({
   formData,
   updateField,
+  updateDelegateField,
+  addDelegate,
+  removeDelegate,
   errors,
   churches,
   onChurchAdded,
@@ -48,105 +198,28 @@ function StepInformation({
         </p>
       )}
 
-      <h2 className="text-blue-700 font-bold mb-4">DELEGATE</h2>
-      <div className="grid grid-cols-3 gap-4 mb-4">
-        <div>
-          <label className="block text-sm mb-1">Designation</label>
-          <select
-            className="w-full border border-gray-300 rounded px-3 py-2"
-            value={formData.designation}
-            onChange={(e) => updateField("designation", e.target.value)}
-          >
-            <option value="">Designation</option>
-            {Object.entries(DESIGNATIONS).map(([code, label]) => (
-              <option key={code} value={code}>
-                {label}
-              </option>
-            ))}
-          </select>
-          {errors.designation && (
-            <p className="text-red-600 text-sm mb-3">{errors.designation[0]}</p>
-          )}
-        </div>
+      <h2 className="text-blue-700 font-bold mb-4">DELEGATE(S)</h2>
 
-        <div>
-          <label className="block text-sm mb-1">Firstname *</label>
-          <input
-            type="text"
-            className="w-full border border-gray-300 rounded px-3 py-2"
-            value={formData.firstname}
-            onChange={(e) => updateField("firstname", e.target.value)}
+      {formData.delegates.map((delegate, index) => (
+        <div key={index} className="animate-fade-in-down">
+          <DelegateFields
+            delegate={delegate}
+            index={index}
+            updateDelegateField={updateDelegateField}
+            errors={errors}
+            onRemove={() => removeDelegate(index)}
+            showRemove={formData.delegates.length > 1}
           />
-          {errors.firstname && (
-            <p className="text-red-600 text-sm mb-3">{errors.firstname[0]}</p>
-          )}
         </div>
+      ))}
 
-        <div>
-          <label className="block text-sm mb-1">Lastname *</label>
-          <input
-            type="text"
-            className="w-full border border-gray-300 rounded px-3 py-2"
-            value={formData.lastname}
-            onChange={(e) => updateField("lastname", e.target.value)}
-          />
-          {errors.lastname && (
-            <p className="text-red-600 text-sm mb-3">{errors.lastname[0]}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-4">
-        <div>
-          <label className="block text-sm mb-1">Age *</label>
-          <input
-            type="text"
-            className="w-full border border-gray-300 rounded px-3 py-2"
-            value={formData.age}
-            // KANI NGA FUNCTION IS ONLY FOR A DIGIT ONLY SPECIFICALLY GIVEN AS A VARIBALE NAME
-            // PARA MA AVOID ANG WRONG INPUTS FROM THE USER ESPECIALLY LETTER
-            onChange={(e) => {
-              const digitsOnly = e.target.value.replace(/[^0-9]/g, "");
-              updateField("age", digitsOnly);
-            }}
-            maxLength={3}
-          />
-          {errors.age && (
-            <p className="text-red-600 text-sm mb-3">{errors.age[0]}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-sm mb-1">Email *</label>
-          <input
-            type="text"
-            className="w-full border border-gray-300 rounded px-3 py-2"
-            value={formData.email}
-            onChange={(e) => updateField("email", e.target.value)}
-          />
-          {errors.email && (
-            <p className="text-red-600 text-sm mb-3">{errors.email[0]}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-sm mb-1">Contact #</label>
-          <input
-            type="text"
-            className="w-full border border-gray-300 rounded px-3 py-2"
-            value={formData.contact_number}
-            onChange={(e) => {
-              const digitsOnly = e.target.value.replace(/[^0-9]/g, "");
-              updateField("contact_number", digitsOnly);
-            }}
-            maxLength={11}
-          />
-          {errors.contact_number && (
-            <p className="text-red-600 text-sm mb-3">
-              {errors.contact_number[0]}
-            </p>
-          )}
-        </div>
+      <div className="flex justify-end">
+        <button
+          onClick={addDelegate}
+          className="border border-blue-700 text-blue-700 rounded px-4 py-2 text-sm font-semibold"
+        >
+          + Add delegate
+        </button>
       </div>
 
       <AddChurchModal

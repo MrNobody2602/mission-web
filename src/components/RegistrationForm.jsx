@@ -8,14 +8,18 @@ import InformationConfirmation from "./InformationConfirmation";
 
 const initialFormData = {
   church_id: "",
-  designation: "",
-  firstname: "",
-  lastname: "",
-  age: "",
-  email: "",
-  contact_number: "",
   accommodation_provided: null,
   transportation_provided: null,
+  delegates: [
+    {
+      designation: "",
+      firstname: "",
+      lastname: "",
+      age: "",
+      email: "",
+      contact_number: "",
+    },
+  ],
 };
 
 function RegistrationForm() {
@@ -30,6 +34,7 @@ function RegistrationForm() {
   const selectedChurch = churches.find(
     (c) => c.id === Number(formData.church_id),
   );
+  const [delegateResults, setDelegateResults] = useState([]);
   // const [isTransitioning, setIsTransitioning] = useState(false);
 
   const updateField = (field, value) => {
@@ -40,24 +45,43 @@ function RegistrationForm() {
     }
   };
 
+  const updateDelegateField = (index, field, value) => {
+    const updatedDelegates = formData.delegates.map((delegate, i) =>
+      i === index ? { ...delegate, [field]: value } : delegate,
+    );
+
+    setFormData({ ...formData, delegates: updatedDelegates });
+    const errorKey = `delegates.${index}.${field}`;
+    if (errors[errorKey]) {
+      setErrors({ ...errors, [errorKey]: undefined });
+    }
+  };
+
   const validateStep1 = () => {
     const newErrors = {};
 
     if (!formData.church_id) newErrors.church_id = ["Please select a Church."];
-    if (!formData.designation)
-      newErrors.designation = ["Please select designation."];
-    if (!formData.firstname.trim())
-      newErrors.firstname = ["Firstname is required."];
-    if (!formData.lastname.trim())
-      newErrors.lastname = ["Lastname is required."];
-    if (!formData.age) newErrors.age = ["Age is required."];
-    if (!formData.email.trim()) {
-      newErrors.email = ["Email is required."];
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = ["Please input a valid email."];
-    }
-    if (!formData.contact_number)
-      newErrors.contact_number = ["Contact number is required."];
+
+    formData.delegates.forEach((delegate, i) => {
+      if (!delegate.designation)
+        newErrors[`delegates.${i}.designation`] = [
+          "Please select designation.",
+        ];
+      if (!delegate.firstname.trim())
+        newErrors[`delegates.${i}.firstname`] = ["Firstname is required."];
+      if (!delegate.lastname.trim())
+        newErrors[`delegates.${i}.lastname`] = ["Lastname is required."];
+      if (!delegate.age) newErrors[`delegates.${i}.age`] = ["Age is required."];
+      if (!delegate.email.trim()) {
+        newErrors[`delegates.${i}.email`] = ["Email is required."];
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(delegate.email)) {
+        newErrors[`delegates.${i}.email`] = ["Please input a valid email."];
+      }
+      if (!delegate.contact_number)
+        newErrors[`delegates.${i}.contact_number`] = [
+          "Contact number is required.",
+        ];
+    });
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -81,11 +105,11 @@ function RegistrationForm() {
   };
 
   // Human ma successfully registered ang delegate(user)
-  // then if mo click siyas back then mo set ang fields into empty
+  // then if mo click siyas back mo set ang fields into empty
   const resetForm = () => {
     setFormData(initialFormData);
     setErrors({});
-    setDelegateId(null);
+    setDelegateResults([]);
     setStep(1);
   };
 
@@ -135,8 +159,8 @@ function RegistrationForm() {
     setErrors({});
 
     try {
-      const response = await api.post("/delegates", formData);
-      setDelegateId(response.data.ref_code);
+      const response = await api.post("/delegates/batch", formData);
+      setDelegateResults(response.data);
       setStep(3);
       showToast(`Registration successful!`);
     } catch (error) {
@@ -164,6 +188,30 @@ function RegistrationForm() {
   //     setIsTransitioning(false);
   //   }, 150);
   // };
+
+  const addDelegate = () => {
+    setFormData({
+      ...formData,
+      delegates: [
+        ...formData.delegates,
+        {
+          designation: "",
+          firstname: "",
+          lastname: "",
+          age: "",
+          email: "",
+          contact_number: "",
+        },
+      ],
+    });
+  };
+
+  const removeDelegate = (index) => {
+    setFormData({
+      ...formData,
+      delegates: formData.delegates.filter((_, i) => i !== index),
+    });
+  };
 
   return (
     <div className="max-w-3xl mx-auto py-10 px-4">
@@ -199,6 +247,9 @@ function RegistrationForm() {
           <StepInformation
             formData={formData}
             updateField={updateField}
+            updateDelegateField={updateDelegateField}
+            addDelegate={addDelegate}
+            removeDelegate={removeDelegate}
             errors={errors}
             churches={churches}
             onChurchAdded={handleChurchAdded}
@@ -212,7 +263,7 @@ function RegistrationForm() {
           />
         )}
         {step === 3 && (
-          <StepComplete formData={formData} delegateId={delegateId} />
+          <StepComplete formData={formData} delegateResults={delegateResults} />
         )}
       </div>
 

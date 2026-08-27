@@ -11,31 +11,36 @@ function InformationConfirmation({
   return (
     <Modal isOpen={isOpen} onClose={onCancel}>
       <h2 className="text-blue-700 font-bold text-lg mb-4">
-        Please confirm your details
+        Please confirm the delegates details
       </h2>
 
-      <div className="space-y-2 text-sm mb-6">
-        <p>
-          <span className="font-medium">Church:</span> {churchName}
-        </p>
-        <p>
-          <span className="font-medium">Designation:</span>{" "}
-          {DESIGNATIONS[formData.designation] || formData.designation}
-        </p>
-        <p>
-          <span className="font-medium">Name:</span> {formData.firstname}
-          {formData.lastname}
-        </p>
-        <p>
-          <span className="font-medium">Age:</span> {formData.age}
-        </p>
-        <p>
-          <span className="font-medium">Email:</span> {formData.email}
-        </p>
-        <p>
-          <span className="font-medium">Contact #:</span>{" "}
-          {formData.contact_number || "-"}
-        </p>
+      <p>
+        <span className="font-medium">Church:</span> {churchName}
+      </p>
+
+      <div className="space-y-2 text-sm mb-6 max-h-80 overflow-y-auto pr-2">
+        {formData.delegates.map((delegate, i) => (
+          <div key={i} className="border-t pt-3">
+            <p>
+              <span className="font-medium">Designation: </span>
+              {DESIGNATIONS[delegate.designation] || delegate.designation}
+            </p>
+            <p>
+              <span className="font-medium">Name:</span> {delegate.firstname}{" "}  
+              {delegate.lastname}
+            </p>
+            <p>
+              <span className="font-medium">Age:</span> {delegate.age}
+            </p>
+            <p>
+              <span className="font-medium">Email:</span> {delegate.email}
+            </p>
+            <p>
+              <span className="font-medium">Contact #:</span>
+              {delegate.contact_number || "-"}
+            </p>
+          </div>
+        ))}
       </div>
 
       <div className="flex justify-end gap-3">

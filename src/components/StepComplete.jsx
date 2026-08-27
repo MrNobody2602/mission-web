@@ -1,18 +1,25 @@
-function StepComplete({ formData, delegateId }) {
+function StepComplete({ formData, delegateResults }) {
   return (
     <div className="bg-white border border-gray-200 rounded-md p-8 text-center animate-fade-in animation-delay-100">
       <h2 className="text-blue-700 font-bold text-xl mb-6 animate-fade-in animation-delay-200">
         CONGRATULATIONS!
       </h2>
-      <p className="animate-fade-in animation-delay-200">
-        {formData.firstname} {formData.lastname}
-      </p>
 
-      {delegateId && (
-        <div className="inline-block border border-blue-700 text-blue-700 rounded px-6 py-2 font-semibold mb-6 animate-fade-in animation-delay-200">
-          {delegateId}
-        </div>
-      )}
+      <div className="flex flex-wrap justify-center gap-6 mb-6">
+        {delegateResults.map((delegate) => (
+          <div
+            key={delegate.id}
+            className="flex flex-col items-center mb-4 animate-fade-in animation-delay-200"
+          >
+            <span className="inline-block border border-blue-700 text-blue-700 rounded px-6 py-3 font-semibold mb-2">
+              {delegate.ref_code}
+            </span>
+            <span className="text-gray-600 font-semibold">
+              {delegate.firstname} {delegate.lastname}
+            </span>
+          </div>
+        ))}
+      </div>
 
       <p className="mb-2 animate-fade-in animation-delay-300">
         You are now registered! Kindly check your email for more details
