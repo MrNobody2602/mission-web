@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 
 function Modal({ isOpen, onClose, children }) {
   const [shouldRender, setShouldRender] = useState(false);
@@ -18,7 +19,7 @@ function Modal({ isOpen, onClose, children }) {
 
   if (!shouldRender) return null;
 
-  return (
+  return createPortal(
     <div
       className={`fixed inset-0 bg-black/50 flex items-center 
         justify-center z-50 transition-opacity duration-200 
@@ -34,7 +35,8 @@ function Modal({ isOpen, onClose, children }) {
       >
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

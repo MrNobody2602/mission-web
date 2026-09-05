@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
-import api from "../api/axios";
+// import api from "../api/axios";
 import AddChurchModal from "./AddChurchModal";
 import ChurchComboBox from "./ChurchComboBox";
-import { DESIGNATIONS } from "../constants/designations";
+// import { DESIGNATIONS } from "../constants/designations";
 
 function DelegateFields({
   delegate,
   index,
   updateDelegateField,
+  setHeadDelegate,
   errors,
   onRemove,
   showRemove,
@@ -15,10 +16,20 @@ function DelegateFields({
   return (
     <div className="border border-gray-200 rounded-md p-4 mb-4">
       <div className="flex justify-between items-center mb-3">
-        <h3 className="text-sm font-semibold text-gray-600">
-          Delegate {index + 1}
-        </h3>
-
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-gray-600">
+            Delegate {index + 1}
+          </h3>
+          <label className="flex items-center gap-1 text-xs text-gray-500 cursor-pointer">
+            <input
+              type="radio"
+              name="delegate_head"
+              checked={delegate.is_head}
+              onChange={() => setHeadDelegate(index)}
+            />
+            Contact Person
+          </label>
+        </div>
         {showRemove && (
           <button
             onClick={onRemove}
@@ -42,10 +53,14 @@ function DelegateFields({
             <option value="">Designation</option>
             <option value="Pastor">Pastor</option>
             <option value="Pwife">Pastor's Wife</option>
+            <option value="PtrK">Pastor's Kid</option>
             <option value="Missionary">Missionary</option>
             <option value="Mwife">Missionary's Wife</option>
-            <option value="Staff">Staff</option>
+            <option value="MsK">Missionary's Kid</option>
             <option value="BS">Bible Student</option>
+            <option value="ChW">Church Worker</option>
+            <option value="Staff">Staff</option>
+            <option value="ChM">Church Member</option>
           </select>
           {errors[`delegates.${index}.designation`] && (
             <p className="text-red-600 text-sm mt-1">
@@ -147,6 +162,41 @@ function DelegateFields({
           )}
         </div>
       </div>
+
+      <div className="mt-4 pt-4 border-t border-gray-300">
+        <p className="text-sm font-medium text-gray-700 mb-2">
+          Please indicate your preference for the free medical check-up by
+          selecting yes or no.
+        </p>
+
+        <label className="flex items-center gap-2 mb-1 cursor-pointer">
+          <input
+            type="radio"
+            name={`medical_provided_${index}`}
+            checked={delegate.medical_provided === true}
+            onChange={() =>
+              updateDelegateField(index, "medical_provided", true)
+            }
+          />
+          <span>Yes</span>
+        </label>
+        <label className="flex items-center gap-2 mb-1 cursor-pointer">
+          <input
+            type="radio"
+            name={`medical_provided_${index}`}
+            checked={delegate.medical_provided === false}
+            onChange={() =>
+              updateDelegateField(index, "medical_provided", false)
+            }
+          />
+          <span>No</span>
+        </label>
+        {errors[`delegates.${index}.medical_provided`] && (
+          <p className="text-red-600 text-sm mt-1">
+            {errors[`delegates.${index}.medical_provided`][0]}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -155,6 +205,7 @@ function StepInformation({
   formData,
   updateField,
   updateDelegateField,
+  setHeadDelegate,
   addDelegate,
   removeDelegate,
   errors,
@@ -206,6 +257,7 @@ function StepInformation({
             delegate={delegate}
             index={index}
             updateDelegateField={updateDelegateField}
+            setHeadDelegate={setHeadDelegate}
             errors={errors}
             onRemove={() => removeDelegate(index)}
             showRemove={formData.delegates.length > 1}

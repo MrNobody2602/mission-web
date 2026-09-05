@@ -21,12 +21,18 @@ function InformationConfirmation({
       <div className="space-y-2 text-sm mb-6 max-h-80 overflow-y-auto pr-2">
         {formData.delegates.map((delegate, i) => (
           <div key={i} className="border-t pt-3">
+            <p className="font-medium text-blue-700">Delegate {i + 1}</p>
+            {delegate.is_head && (
+              <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0 5 rounded">
+                Contact Person
+              </span>
+            )}
             <p>
               <span className="font-medium">Designation: </span>
               {DESIGNATIONS[delegate.designation] || delegate.designation}
             </p>
             <p>
-              <span className="font-medium">Name:</span> {delegate.firstname}{" "}  
+              <span className="font-medium">Name:</span> {delegate.firstname}{" "}
               {delegate.lastname}
             </p>
             <p>
@@ -36,8 +42,12 @@ function InformationConfirmation({
               <span className="font-medium">Email:</span> {delegate.email}
             </p>
             <p>
-              <span className="font-medium">Contact #:</span>
+              <span className="font-medium">Contact #: </span>
               {delegate.contact_number || "-"}
+            </p>
+            <p>
+              <span className="font-medium">Needs Medical Check-up: </span>
+              {delegate.medical_provided ? "Yes" : "No"}
             </p>
           </div>
         ))}

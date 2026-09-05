@@ -1,8 +1,12 @@
 export const DESIGNATIONS = {
   Pastor: "Pastor",
   Pwife: "Pastor's Wife",
+  PtrK: "Pastor's Kid",
   Missionary: "Missionary",
   Mwife: "Missionary's Wife",
-  Staff: "Staff",
+  MsK: "Missionary's Kid",
   BS: "Bible Student",
+  ChW: "Church Worker",
+  Staff: "Staff",
+  ChM: "Church Member",
 };

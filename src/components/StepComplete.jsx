@@ -1,9 +1,13 @@
-function StepComplete({ formData, delegateResults }) {
+function StepComplete({ formData, delegateResults, churchName }) {
   return (
     <div className="bg-white border border-gray-200 rounded-md p-8 text-center animate-fade-in animation-delay-100">
       <h2 className="text-blue-700 font-bold text-xl mb-6 animate-fade-in animation-delay-200">
         CONGRATULATIONS!
       </h2>
+
+      <p className="text-black-700 font-semibold mb-6 animate-fade-in animation-delay-200">
+        Your church: {churchName}
+      </p>
 
       <div className="flex flex-wrap justify-center gap-6 mb-6">
         {delegateResults.map((delegate) => (
@@ -17,6 +21,11 @@ function StepComplete({ formData, delegateResults }) {
             <span className="text-gray-600 font-semibold">
               {delegate.firstname} {delegate.lastname}
             </span>
+            {delegate.is_head && (
+              <span className="text-xs text-green-600 font-medium mt-1">
+                Contact Person
+              </span>
+            )}
           </div>
         ))}
       </div>

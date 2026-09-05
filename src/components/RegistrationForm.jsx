@@ -10,14 +10,17 @@ const initialFormData = {
   church_id: "",
   accommodation_provided: null,
   transportation_provided: null,
+  notes: "",
   delegates: [
     {
+      is_head: true,
       designation: "",
       firstname: "",
       lastname: "",
       age: "",
       email: "",
       contact_number: "",
+      medical_provided: null,
     },
   ],
 };
@@ -81,6 +84,10 @@ function RegistrationForm() {
         newErrors[`delegates.${i}.contact_number`] = [
           "Contact number is required.",
         ];
+      if (delegate.medical_provided === null)
+        newErrors[`delegates.${i}.medical_provided`] = [
+          "Please select an option.",
+        ];
     });
 
     setErrors(newErrors);
@@ -97,6 +104,11 @@ function RegistrationForm() {
     if (formData.transportation_provided === null) {
       newErrors.transportation_provided = [
         "Please select a transportation option.",
+      ];
+    }
+    if (formData.medical_provided === null) {
+      newErrors.medical_provided = [
+        "Please select yes or no for medical need.",
       ];
     }
 
@@ -195,22 +207,36 @@ function RegistrationForm() {
       delegates: [
         ...formData.delegates,
         {
+          is_head: false,
           designation: "",
           firstname: "",
           lastname: "",
           age: "",
           email: "",
           contact_number: "",
+          medical_provided: null,
         },
       ],
     });
   };
 
   const removeDelegate = (index) => {
-    setFormData({
-      ...formData,
-      delegates: formData.delegates.filter((_, i) => i !== index),
-    });
+    const remaining = formData.delegates.filter((_, i) => i !== index);
+    const removedWasHead = formData.delegates[index].is_head;
+
+    if (removedWasHead && remaining.length > 0) {
+      remaining[0] = { ...remaining[0], is_head: true };
+    }
+
+    setFormData({ ...formData, delegates: remaining });
+  };
+
+  const setHeadDelegate = (index) => {
+    const updatedDelegates = formData.delegates.map((delegate, i) => ({
+      ...delegate,
+      is_head: i === index,
+    }));
+    setFormData({ ...formData, delegates: updatedDelegates });
   };
 
   return (
@@ -248,6 +274,7 @@ function RegistrationForm() {
             formData={formData}
             updateField={updateField}
             updateDelegateField={updateDelegateField}
+            setHeadDelegate={setHeadDelegate}
             addDelegate={addDelegate}
             removeDelegate={removeDelegate}
             errors={errors}
@@ -263,7 +290,11 @@ function RegistrationForm() {
           />
         )}
         {step === 3 && (
-          <StepComplete formData={formData} delegateResults={delegateResults} />
+          <StepComplete
+            formData={formData}
+            delegateResults={delegateResults}
+            churchName={selectedChurch ? selectedChurch.name : "-"}
+          />
         )}
       </div>
 
