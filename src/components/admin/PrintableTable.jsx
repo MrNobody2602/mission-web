@@ -26,7 +26,7 @@ function PrintableTable({ delegates, columnSet }) {
               <th
                 key={col.key}
                 className="border border-gray-400 px-2 py-3 text-left bg-gray-100"
-                style={{ width: col.key === "notes" ? "30%" : undefined }}
+                // style={{ width: col.key === "notes" ? "30%" : undefined }}
               >
                 {col.label}
               </th>
@@ -40,7 +40,7 @@ function PrintableTable({ delegates, columnSet }) {
                 <td
                   key={col.key}
                   className="border border-gray-400 py-1.5 text-center"
-                  style={{ wordBreak: "break-word", whiteSpace: "pre-wrap" }}
+                  // style={{ wordBreak: "break-word", whiteSpace: "pre-wrap" }}
                 >
                   {getFieldValue(delegate, col)}
                 </td>

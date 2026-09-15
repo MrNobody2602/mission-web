@@ -40,7 +40,7 @@ function DelegateFields({
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
         <div>
           <label className="block text-sm mb-1">Designation</label>
           <select
@@ -104,7 +104,7 @@ function DelegateFields({
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="block text-sm mb-1">Age *</label>
           <input

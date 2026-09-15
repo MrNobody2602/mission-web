@@ -7,13 +7,18 @@ import {
   Printer,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
+  ChevronDown,
+  IdCardLanyard,
 } from "lucide-react";
 import api from "../../api/axios";
 import { useToast } from "../ToastNotification";
 import { DESIGNATIONS } from "../../constants/designations";
+import { ID_TEMPLATE } from "../../constants/idTemplate";
 import Modal from "../Modal";
 import PrintableIdCards from "./PrintableIdCards";
 import PrintableTable from "./PrintableTable";
+import DelegateDetailModal from "./DelegateDetailModal";
 
 const PER_PAGE = 10;
 
@@ -39,10 +44,16 @@ function AdminDelegates() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
-  const { showToast } = useToast;
+  const { showToast } = useToast();
 
   const filter = searchParams.get("filter") || "all";
   const designationFilter = searchParams.get("designation") || "";
+
+  const [selectedDelegate, setSelectedDelegate] = useState(null);
+  const [detailMode, setDetailMode] = useState("view");
+  const handleDelegateUpdated = (updated) => {
+    setDelegates(delegates.map((d) => (d.id === updated.id ? updated : d)));
+  };
 
   useEffect(() => {
     const fetchDelegates = () => {
@@ -90,6 +101,7 @@ function AdminDelegates() {
       return false;
     if (designationFilter && delegate.designation !== designationFilter)
       return false;
+    if (filter === "notes" && !delegate.notes) return false;
 
     if (activeSearchTerms.length > 0) {
       const refCode = delegate.ref_code.toLowerCase();
@@ -122,7 +134,7 @@ function AdminDelegates() {
   };
 
   const handleDelete = async () => {
-    setDelegates(true);
+    setDeleting(true);
 
     try {
       await api.delete(`/delegates/${deleteTarget.id}`);
@@ -143,7 +155,40 @@ function AdminDelegates() {
     transportation: "Needs Transportation",
     mensraffle: "Men's Raffle",
     ladiesraffle: "Ladies Raffle",
+    notes: "Delegates Special Requests",
   }[filter];
+
+  // Toggle ID printed to mark the record if the delegate's ID is already printed
+  const handleTogglePrinted = async (delegate) => {
+    try {
+      const response = await api.patch(
+        `/delegates/${delegate.id}/toggle-printed`,
+      );
+      setDelegates(
+        delegates.map((d) => (d.id === delegate.id ? response.data : d)),
+      );
+    } catch {
+      showToast("Failed to update print status.", "error");
+    }
+  };
+
+  // ID DELEGATES PRINT HANDLER
+  const handlePrintClick = () => {
+    if (filter !== "all") {
+      window.print();
+      return;
+    }
+
+    const img = new Image();
+    img.src = ID_TEMPLATE.image;
+
+    if (img.complete) {
+      window.print();
+    } else {
+      img.onload = () => window.print();
+      img.onerror = () => window.print();
+    }
+  };
 
   return (
     <>
@@ -207,11 +252,16 @@ function AdminDelegates() {
 
         <div className="flex items-center justify-between bg-gray-100 rounded-md px-4 py-3 mb-4 text-sm">
           <span className="text-gray-600">
-            Showing <strong>{filteredDelegates.length} </strong>filtered records
+            Showing <strong>{filteredDelegates.length} </strong>filtered records{" "}
+            <br />
+            Printed IDs:{" "}
+            <strong>{delegates.filter((d) => d.id_printed).length}</strong> out
+            of <strong>{delegates.length}</strong>
+            <br />
           </span>
           <button
-            onClick={() => window.print()}
-            className="flex items-center gap-2 bg-[#14213D] text-white px-4 py-2 
+            onClick={handlePrintClick}
+            className="flex items-center gap-2 bg-blue-700 text-white px-4 py-2 
           rounded-md text-sm font-medium hover:bg-[#1e2f52] transition-colors"
           >
             <Printer size={15} />
@@ -233,7 +283,12 @@ function AdminDelegates() {
             <table className="w-full text-sm min-w-[800px]">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200 text-left text-gray-500">
-                  <th className="px-4 py-3 font-medium">Delegate ID</th>
+                  {filter === "all" && (
+                    <th className="px-4 py-3 font-medium print:hidden">
+                      Printed
+                    </th>
+                  )}
+                  <th className="px-4 py-3 font-medium">Del ID</th>
                   <th className="px-4 py-3 font-medium">Full Name</th>
                   <th className="pl-5 px-10 py-3 font-medium">Designation</th>
                   <th className="px-4 py-3 font-medium">Age</th>
@@ -249,9 +304,42 @@ function AdminDelegates() {
                 {pageDelegates.map((delegate) => (
                   <tr
                     key={delegate.id}
-                    className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-100"
+                    onClick={() => {
+                      setDetailMode("view");
+                      setSelectedDelegate(delegate);
+                    }}
+                    className={`border-b border-gray-100 hover:bg-gray-50 transition-colors duration-100
+                      ${delegate.id_printed ? "print:hidden" : ""}
+                      `}
                   >
-                    <td className="px-4 py-3 font-semibold text-[#14213D] align-top">
+                    {filter === "all" && (
+                      <td
+                        className="print:hidden text-center align-middle"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="flex items-center justify-center">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePrinted(delegate)}
+                            className={`text-xs font-bold transition-colors
+                            ${
+                              delegate.id_printed
+                                ? "text-green-700 bg-green-100 hover:bg-green-200"
+                                : "text-gray-400 bg-gray-100 hover:text-gray-600 hover:bg-gray-200"
+                            }
+                            `}
+                            title={
+                              delegate.id_printed
+                                ? "Mark as Not Printed"
+                                : "Mark as Printed"
+                            }
+                          >
+                            <IdCardLanyard size={25} />
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                    <td className="px-4 py-3 font-semibold text-blue-700">
                       {delegate.ref_code}
                     </td>
                     <td className="px-4 py-3 align-top">
@@ -271,41 +359,58 @@ function AdminDelegates() {
                       )) ||
                         ""}
                     </td>
+
                     <td className="px-4 py-3 align-top">
                       <span className="bg-gray-100 text-gray-600 text-xs p-1.5 rounded">
                         {DESIGNATIONS[delegate.designation] ||
                           delegate.designation}
                       </span>
                     </td>
+
                     <td className="px-4 py-3 align-top">{delegate.age}</td>
+
                     <td className="px-4 py-3 align-top">
                       {delegate.contact_number}
                     </td>
+
                     <td className="px-4 py-3 align-top">
                       <StatusBadge value={delegate.accommodation_provided} />
                     </td>
+
                     <td className="px-4 py-3 align-top">
                       <StatusBadge value={delegate.transportation_provided} />
                     </td>
+
                     <td className="px-4 py-3 align-top italic text-gray-400">
-                      <div
-                        className="max-w-xs truncate"
-                      >
+                      <div className="max-w-xs break-words">
                         {delegate.notes || "No left notes."}
                       </div>
                     </td>
+
                     <td className="px-4 py-3 align-top">
                       <StatusBadge value={delegate.medical_provided} />
                     </td>
+
                     <td className="px-4 py-3 align-top">
                       <div className="flex justify-end gap-2">
-                        <button className="flex items-center gap-1 border border-green-300 text-green-600 text-xs font-medium px-3 py-1 5 rounded-md hover:bg-green-600 hover:text-white transition-colors">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDetailMode("edit");
+                            setSelectedDelegate(delegate);
+                          }}
+                          className="flex items-center gap-1 border border-green-300 text-green-600 text-xs font-medium px-3 py-1 5 rounded-md hover:bg-green-600 hover:text-white transition-colors"
+                        >
                           <Pencil size={13} />
-                          Edit
                         </button>
-                        <button className="flex items-center gap-1 border border-red-300 text-red-600 text-xs font-medium px-3 py-1 5 rounded-md hover:bg-red-600 hover:text-white transition-colors">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteTarget(delegate);
+                          }}
+                          className="flex items-center gap-1 border border-red-300 text-red-600 text-xs font-medium px-3 py-1 5 rounded-md hover:bg-red-600 hover:text-white transition-colors"
+                        >
                           <Trash2 size={13} />
-                          Delete
                         </button>
                       </div>
                     </td>
@@ -335,8 +440,8 @@ function AdminDelegates() {
                 disabled={currentPage === totalPages}
                 className="flex items-center gap-1 border border-gray-300 rounded-md px-3 py-1.5 text-gray-600 disabled:opacity-40"
               >
-                <ChevronRight size={14} />
                 Next
+                <ChevronRight size={14} />
               </button>
             </div>
           </div>
@@ -344,17 +449,24 @@ function AdminDelegates() {
       </div>
 
       {filter === "all" ? (
-        <PrintableIdCards delegates={filteredDelegates} />
+        <PrintableIdCards
+          delegates={filteredDelegates.filter((d) => !d.id_printed)}
+        />
       ) : (
         <PrintableTable delegates={filteredDelegates} columnSet={filter} />
       )}
 
       <Modal isOpen={!!deleteTarget} onClose={() => setDeleteTarget(null)}>
-        <h2 className="text-lg font-bold text-yellow mb-2">Delete delegate?</h2>
+        <h2 className="text-lg font-bold text-yellow mb-2">
+          Are you sure you want to delete this delegate?
+        </h2>
         <p className="text-sm text-gray-600 mb-6">
-          This will This will permanently remove ({deleteTarget?.ref_code})
-          {deleteTarget?.firstname} {deleteTarget?.lastname}. This can't be
-          undone. undone.
+          This will permanently remove{" "}
+          <strong>
+            ({deleteTarget?.ref_code}) {deleteTarget?.firstname}{" "}
+            {deleteTarget?.lastname}
+          </strong>
+          . <br /> This action can't be undone.
         </p>
         <div className="flex justify-end gap-3">
           <button
@@ -372,6 +484,14 @@ function AdminDelegates() {
           </button>
         </div>
       </Modal>
+
+      <DelegateDetailModal
+        delegate={selectedDelegate}
+        initialMode={detailMode}
+        isOpen={!!selectedDelegate}
+        onClose={() => setSelectedDelegate(null)}
+        onUpdated={handleDelegateUpdated}
+      />
     </>
   );
 }

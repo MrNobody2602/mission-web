@@ -1,0 +1,12 @@
+export const COMMITTEES = {
+  transportation: "Transportation",
+  food: "Food",
+  multimedia: "Multimedia Team",
+  registration: "Registration",
+  prod: "Prod Team",
+  finance: "Finance",
+  medical: "Medical",
+  physical: "Physical Arrangement",
+  program: "Program",
+  accommodation: "Accommodation",
+};

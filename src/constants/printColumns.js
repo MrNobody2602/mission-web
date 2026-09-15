@@ -1,12 +1,12 @@
 export const PRINT_COLUMNS = {
   checkup: [
-    { key: "ref_code", label: "Ref Code" },
+    { key: "ref_code", label: "Delegate ID" },
     { key: "fullname", label: "Full Name" },
     { key: "age", label: "Age" },
     { key: "designation", label: "Designation" },
   ],
   accommodation: [
-    { key: "ref_code", label: "Ref Code" },
+    { key: "ref_code", label: "Delegate ID" },
     { key: "designation", label: "Designation" },
     { key: "fullname", label: "Full Name" },
     { key: "contact_number", label: "Contact Number" },
@@ -23,7 +23,7 @@ export const PRINT_COLUMNS = {
     { key: "notes", label: "Notes" },
   ],
   transportation: [
-    { key: "ref_code", label: "Ref Code" },
+    { key: "ref_code", label: "Delegate ID" },
     { key: "designation", label: "Designation" },
     { key: "fullname", label: "Full Name" },
     { key: "contact_number", label: "Contact Number" },
@@ -37,6 +37,12 @@ export const PRINT_COLUMNS = {
     //   label: "Needs Accommodation",
     //   type: "boolean",
     // },
+    // { key: "notes", label: "Notes" },
+  ],
+  notes: [
+    { key: "ref_code", label: "Delegate ID" },
+    { key: "designation", label: "Designation" },
+    { key: "fullname", label: "Full Name" },
     { key: "notes", label: "Notes" },
   ],
 };

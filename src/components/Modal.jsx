@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 
-function Modal({ isOpen, onClose, children }) {
+function Modal({ isOpen, onClose, children, className = "" }) {
   const [shouldRender, setShouldRender] = useState(false);
   const [animateIn, setAnimateIn] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setShouldRender(true);
-      const timer = setTimeout(() => setAnimateIn(true), 100);
+      const timer = setTimeout(() => setAnimateIn(true), 10);
       return () => clearTimeout(timer);
     } else {
       setAnimateIn(false);
@@ -27,10 +27,10 @@ function Modal({ isOpen, onClose, children }) {
       onClick={onClose}
     >
       <div
-        className={`bg-white rounded-md p-6 w-full max-w-md 
-          transition-all duration-200 ${
+        className={`bg-slate-100 p-6 w-full max-w-md max-h-[90vh]
+          overflow-y-auto transition-all duration-200 ${
             animateIn ? "opacity-100 scale-100" : "opacity-0 scale-95"
-          }`}
+          } ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}
