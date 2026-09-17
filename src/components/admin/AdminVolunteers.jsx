@@ -16,6 +16,7 @@ import VolunteerEditModal from "./VolunteerEditModal";
 import PrintableIdCards from "./PrintableIdCards";
 import PrintableVolunteerTable from "./PrintableVolunteerTable";
 import { ID_TEMPLATE } from "../../constants/idTemplate";
+import SortableHeader from "./SortableHeader";
 
 const PER_PAGE = 10;
 
@@ -29,8 +30,8 @@ function AdminVolunteers() {
   const [deleting, setDeleting] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
   const [printIdMode, setPrintIdMode] = useState(false);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
   const { showToast } = useToast();
-
   const committeeFilter = searchParams.get("committee") || "";
 
   useEffect(() => {
@@ -74,8 +75,32 @@ function AdminVolunteers() {
     return true;
   });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
-  const pageItems = filtered.slice(
+  // Sortable Header
+  const handleSort = (key) => {
+    setSortConfig((prev) => {
+      if (prev.key === key) {
+        return { key, direction: prev.direction === "asc" ? "desc" : "asc" };
+      }
+      return { key, direction: "asc" };
+    });
+  };
+
+  const sortedVolunteers = [...filtered].sort((a, b) => {
+    if (!sortConfig.key) return 0;
+
+    let valA = a[sortConfig.key];
+    let valB = b[sortConfig.key];
+
+    if (typeof valA === "string") valA = valA.toLowerCase();
+    if (typeof valB === "string") valB = valB.toLowerCase();
+
+    if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
+    if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
+    return 0;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(sortedVolunteers.length / PER_PAGE));
+  const pageItems = sortedVolunteers.slice(
     (currentPage - 1) * PER_PAGE,
     currentPage * PER_PAGE,
   );
@@ -173,10 +198,31 @@ function AdminVolunteers() {
                       Printed
                     </th>
                   )}
-                  <th className="px-4 py-3 font-medium">Volunteers ID</th>
-                  <th className="px-4 py-3 font-medium">Full Name</th>
-                  <th className="px-4 py-3 font-medium">Nickname</th>
-                  <th className="px-8 py-3 font-medium">Committee</th>
+                  <SortableHeader
+                    label="Volunteers ID"
+                    sortKey="ref_code"
+                    sortConfig={sortConfig}
+                    onSort={handleSort}
+                  />
+                  <SortableHeader
+                    label="Full Name"
+                    sortKey="firstname"
+                    sortConfig={sortConfig}
+                    onSort={handleSort}
+                  />
+                  <SortableHeader
+                    label="Nickname"
+                    sortKey="nickname"
+                    sortConfig={sortConfig}
+                    onSort={handleSort}
+                  />
+                  <SortableHeader
+                    label="Committee"
+                    sortKey="committee"
+                    sortConfig={sortConfig}
+                    onSort={handleSort}
+                    className="px-8"
+                  />
                   <th className="px-4 py-3 font-medium">Contact</th>
                   <th className="px-4 py-3 font-medium text-center">Actions</th>
                 </tr>

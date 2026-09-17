@@ -10,7 +10,49 @@ function getFieldValue(delegate, col) {
   return delegate[col.key] ?? "-";
 }
 
+function NotesCardLayout({ delegates }) {
+  return (
+    <div className="hidden print:block p-6">
+      <h1 className="text-lg font-bold mb-4">Delegates Special Request</h1>
+      <div className="space-y-3">
+        {delegates.map((delegate) => (
+          <div
+            key={delegate.id}
+            className="border border-gray-400 flex"
+            style={{ breakInside: "avoid" }}
+          >
+            <div className="w-1/3 border-r border-gray-400 p-3 text-sm">
+              <p className="font-semibold">
+                {delegate.firstname} {delegate.lastname}
+              </p>
+              <p className="text-gray-600 mt-1">
+                Designation:{" "}
+                {DESIGNATIONS[delegate.designation] || delegate.designation}
+              </p>
+            </div>
+            <div
+              className="flex-1 p-3 text-sm"
+              style={{
+                wordBreak: "break-word",
+                overflowWrap: "anywhere",
+                whiteSpace: "pre-wrap",
+              }}
+            >
+              <p className="text-gray-500 font-medium mb-1">Notes:</p>
+              {delegate.notes || "-"}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function PrintableTable({ delegates, columnSet }) {
+  if (columnSet === "notes") {
+    return <NotesCardLayout delegates={delegates} />;
+  }
+
   const columns = PRINT_COLUMNS[columnSet] || [];
 
   return (

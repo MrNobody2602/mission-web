@@ -19,6 +19,7 @@ import Modal from "../Modal";
 import PrintableIdCards from "./PrintableIdCards";
 import PrintableTable from "./PrintableTable";
 import DelegateDetailModal from "./DelegateDetailModal";
+import SortableHeader from "./SortableHeader";
 
 const PER_PAGE = 10;
 
@@ -45,6 +46,7 @@ function AdminDelegates() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const { showToast } = useToast();
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
 
   const filter = searchParams.get("filter") || "all";
   const designationFilter = searchParams.get("designation") || "";
@@ -116,12 +118,32 @@ function AdminDelegates() {
     return true;
   });
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredDelegates.length / PER_PAGE),
-  );
+  // Sortable Header
+  const handleSort = (key) => {
+    setSortConfig((prev) => {
+      if (prev.key === key) {
+        return { key, direction: prev.direction === "asc" ? "desc" : "asc" };
+      }
+      return { key, direction: "asc" };
+    });
+  };
 
-  const pageDelegates = filteredDelegates.slice(
+  const sortedDelegates = [...filteredDelegates].sort((a, b) => {
+    if (!sortConfig.key) return 0;
+
+    let valA = a[sortConfig.key];
+    let valB = b[sortConfig.key];
+
+    if (typeof valA === "string") valA = valA.toLowerCase();
+    if (typeof valB === "string") valB = valB.toLowerCase();
+
+    if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
+    if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
+    return 0;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(sortedDelegates.length / PER_PAGE));
+  const pageDelegates = sortedDelegates.slice(
     (currentPage - 1) * PER_PAGE,
     currentPage * PER_PAGE,
   );
@@ -288,10 +310,31 @@ function AdminDelegates() {
                       Printed
                     </th>
                   )}
-                  <th className="px-4 py-3 font-medium">Del ID</th>
-                  <th className="px-4 py-3 font-medium">Full Name</th>
-                  <th className="pl-5 px-10 py-3 font-medium">Designation</th>
-                  <th className="px-4 py-3 font-medium">Age</th>
+                  <SortableHeader
+                    label="Del ID"
+                    sortKey="ref_code"
+                    sortConfig={sortConfig}
+                    onSort={handleSort}
+                  />
+                  <SortableHeader
+                    label="Full Name"
+                    sortKey="firstname"
+                    sortConfig={sortConfig}
+                    onSort={handleSort}
+                  />
+                  <SortableHeader
+                    label="Designation"
+                    sortKey="designation"
+                    sortConfig={sortConfig}
+                    onSort={handleSort}
+                    className="pl-5 px-10"
+                  />
+                  <SortableHeader
+                    label="Age"
+                    sortKey="age"
+                    sortConfig={sortConfig}
+                    onSort={handleSort}
+                  />
                   <th className="px-4 py-3 font-medium">Contact Number</th>
                   <th className="px-4 py-3 font-medium">Accommodation</th>
                   <th className="px-4 py-3 font-medium">Transportation</th>
