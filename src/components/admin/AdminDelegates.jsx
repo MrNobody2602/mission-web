@@ -180,6 +180,43 @@ function AdminDelegates() {
     notes: "Delegates Special Requests",
   }[filter];
 
+  const COLUMN_CONFIG = {
+    all: [
+      "id",
+      "name",
+      "designation",
+      "age",
+      "contact",
+      "accommodation",
+      "transportation",
+      "notes",
+      "medical",
+    ],
+    checkup: ["id", "name", "designation", "age", "medical"],
+    accommodation: [
+      "id",
+      "name",
+      "designation",
+      "contact",
+      "accommodation",
+      "transportation",
+    ],
+    transportation: [
+      "id",
+      "name",
+      "designation",
+      "contact",
+      "accommodation",
+      "transportation",
+    ],
+    mensraffle: ["id", "name", "designation"],
+    ladiesraffle: ["id", "name", "designation"],
+    notes: ["id", "name", "designation", "notes"],
+  };
+
+  const activeColumns = COLUMN_CONFIG[filter] || COLUMN_CONFIG.all;
+  const showCol = (key) => activeColumns.includes(key);
+
   // Toggle ID printed to mark the record if the delegate's ID is already printed
   const handleTogglePrinted = async (delegate) => {
     try {
@@ -310,36 +347,54 @@ function AdminDelegates() {
                       Printed
                     </th>
                   )}
-                  <SortableHeader
-                    label="Del ID"
-                    sortKey="ref_code"
-                    sortConfig={sortConfig}
-                    onSort={handleSort}
-                  />
-                  <SortableHeader
-                    label="Full Name"
-                    sortKey="firstname"
-                    sortConfig={sortConfig}
-                    onSort={handleSort}
-                  />
-                  <SortableHeader
-                    label="Designation"
-                    sortKey="designation"
-                    sortConfig={sortConfig}
-                    onSort={handleSort}
-                    className="pl-5 px-10"
-                  />
-                  <SortableHeader
-                    label="Age"
-                    sortKey="age"
-                    sortConfig={sortConfig}
-                    onSort={handleSort}
-                  />
-                  <th className="px-4 py-3 font-medium">Contact Number</th>
-                  <th className="px-4 py-3 font-medium">Accommodation</th>
-                  <th className="px-4 py-3 font-medium">Transportation</th>
-                  <th className="px-4 py-3 font-medium">Notes</th>
-                  <th className="px-4 py-3 font-medium">Medical</th>
+                  {showCol("id") && (
+                    <SortableHeader
+                      label="Del ID"
+                      sortKey="ref_code"
+                      sortConfig={sortConfig}
+                      onSort={handleSort}
+                    />
+                  )}
+                  {showCol("name") && (
+                    <SortableHeader
+                      label="Full Name"
+                      sortKey="firstname"
+                      sortConfig={sortConfig}
+                      onSort={handleSort}
+                    />
+                  )}
+                  {showCol("designation") && (
+                    <SortableHeader
+                      label="Designation"
+                      sortKey="designation"
+                      sortConfig={sortConfig}
+                      onSort={handleSort}
+                      className="pl-5 px-10"
+                    />
+                  )}
+                  {showCol("age") && (
+                    <SortableHeader
+                      label="Age"
+                      sortKey="age"
+                      sortConfig={sortConfig}
+                      onSort={handleSort}
+                    />
+                  )}
+                  {showCol("contact") && (
+                    <th className="px-4 py-3 font-medium">Contact Number</th>
+                  )}
+                  {showCol("accommodation") && (
+                    <th className="px-4 py-3 font-medium">Accommodation</th>
+                  )}
+                  {showCol("transportation") && (
+                    <th className="px-4 py-3 font-medium">Transportation</th>
+                  )}
+                  {showCol("notes") && (
+                    <th className="px-4 py-3 font-medium">Notes</th>
+                  )}
+                  {showCol("medical") && (
+                    <th className="px-4 py-3 font-medium">Medical</th>
+                  )}
                   <th className="px-4 py-3 font-medium text-center">Actions</th>
                 </tr>
               </thead>
@@ -385,54 +440,70 @@ function AdminDelegates() {
                     <td className="px-4 py-3 font-semibold text-blue-700">
                       {delegate.ref_code}
                     </td>
-                    <td className="px-4 py-3 align-top">
-                      <div className="text-sm text-gray-500">
-                        {delegate.church?.name}
-                      </div>
-                      <div className="font-semibold text-gray-800">
-                        {delegate.firstname} {delegate.lastname}
-                      </div>
-                      <div className="text-sm text-gray-500">
-                        {delegate.email}
-                      </div>
-                      {(delegate.is_head && (
-                        <span className="ml-2 text-[10px] bg-blue-200 text-blue-700 px-1.5 py-0.5 rounded align-middle">
-                          Contact Person
+                    {showCol("name") && (
+                      <td className="px-4 py-3 align-top">
+                        <div className="text-sm text-gray-500">
+                          {delegate.church?.name}
+                        </div>
+                        <div className="font-semibold text-gray-800">
+                          {delegate.firstname} {delegate.lastname}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          {delegate.email}
+                        </div>
+                        {(delegate.is_head && (
+                          <span className="ml-2 text-[10px] bg-blue-200 text-blue-700 px-1.5 py-0.5 rounded align-middle">
+                            Contact Person
+                          </span>
+                        )) ||
+                          ""}
+                      </td>
+                    )}
+
+                    {showCol("designation") && (
+                      <td className="px-4 py-3 align-top">
+                        <span className="bg-gray-100 text-gray-600 text-xs p-1.5 rounded">
+                          {DESIGNATIONS[delegate.designation] ||
+                            delegate.designation}
                         </span>
-                      )) ||
-                        ""}
-                    </td>
+                      </td>
+                    )}
 
-                    <td className="px-4 py-3 align-top">
-                      <span className="bg-gray-100 text-gray-600 text-xs p-1.5 rounded">
-                        {DESIGNATIONS[delegate.designation] ||
-                          delegate.designation}
-                      </span>
-                    </td>
+                    {showCol("age") && (
+                      <td className="px-4 py-3 align-top">{delegate.age}</td>
+                    )}
 
-                    <td className="px-4 py-3 align-top">{delegate.age}</td>
+                    {showCol("contact") && (
+                      <td className="px-4 py-3 align-top">
+                        {delegate.contact_number}
+                      </td>
+                    )}
 
-                    <td className="px-4 py-3 align-top">
-                      {delegate.contact_number}
-                    </td>
+                    {showCol("accommodation") && (
+                      <td className="px-4 py-3 align-top">
+                        <StatusBadge value={delegate.accommodation_provided} />
+                      </td>
+                    )}
 
-                    <td className="px-4 py-3 align-top">
-                      <StatusBadge value={delegate.accommodation_provided} />
-                    </td>
+                    {showCol("transportatio") && (
+                      <td className="px-4 py-3 align-top">
+                        <StatusBadge value={delegate.transportation_provided} />
+                      </td>
+                    )}
 
-                    <td className="px-4 py-3 align-top">
-                      <StatusBadge value={delegate.transportation_provided} />
-                    </td>
+                    {showCol("notes") && (
+                      <td className="px-4 py-3 align-top italic text-gray-400">
+                        <div className="max-w-xs break-words">
+                          {delegate.notes || "No left notes."}
+                        </div>
+                      </td>
+                    )}
 
-                    <td className="px-4 py-3 align-top italic text-gray-400">
-                      <div className="max-w-xs break-words">
-                        {delegate.notes || "No left notes."}
-                      </div>
-                    </td>
-
-                    <td className="px-4 py-3 align-top">
-                      <StatusBadge value={delegate.medical_provided} />
-                    </td>
+                    {showCol("medical") && (
+                      <td className="px-4 py-3 align-top">
+                        <StatusBadge value={delegate.medical_provided} />
+                      </td>
+                    )}
 
                     <td className="px-4 py-3 align-top">
                       <div className="flex justify-end gap-2">

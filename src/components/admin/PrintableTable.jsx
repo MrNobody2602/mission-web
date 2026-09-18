@@ -48,16 +48,51 @@ function NotesCardLayout({ delegates }) {
   );
 }
 
+function RaffleCardLayout({ delegates, columnSet }) {
+  const title = columnSet === "mensraffle" ? "Men's Raffle" : "Ladies Raffle";
+
+  return (
+    <div className="hidden print:block p-6">
+      <h1 className="text-lg font-bold mb-4">{title} List</h1>
+      <div className="grid grid-cols-3 gap-3">
+        {delegates.map((delegate) => (
+          <div
+            key={delegate.id}
+            className="border border-blue-500 p-3 text-center text-sm"
+            style={{ breakInside: "avoid" }}
+          >
+            <p className="font-semibold">{title}</p>
+            <div className="bg-gray-500 text-white">
+              <p className="mt-1 font-bold">
+                {delegate.firstname} {delegate.lastname}
+              </p>
+            </div>
+            <p className="text-gray-600">
+              {DESIGNATIONS[delegate.designation] || delegate.designation}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function PrintableTable({ delegates, columnSet }) {
   if (columnSet === "notes") {
     return <NotesCardLayout delegates={delegates} />;
+  }
+
+  if (columnSet === "mensraffle" || columnSet === "ladiesraffle") {
+    return <RaffleCardLayout delegates={delegates} columnSet={columnSet} />;
   }
 
   const columns = PRINT_COLUMNS[columnSet] || [];
 
   return (
     <div className="hidden print:block p-6">
-      <h1 className="text-lg font-bold mb-4 capitalize">{columnSet} List</h1>
+      <h1 className="text-lg font-bold mb-4 capitalize">
+        {columnSet} List {delegates.length}
+      </h1>
       <table
         className="w-full text-sm border-collapse"
         style={{ tableLayout: "fixed" }}

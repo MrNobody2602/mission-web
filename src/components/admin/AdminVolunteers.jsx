@@ -221,7 +221,7 @@ function AdminVolunteers() {
                     sortKey="committee"
                     sortConfig={sortConfig}
                     onSort={handleSort}
-                    className="px-8"
+                    className="pl-8 px-20"
                   />
                   <th className="px-4 py-3 font-medium">Contact</th>
                   <th className="px-4 py-3 font-medium text-center">Actions</th>
