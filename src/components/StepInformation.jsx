@@ -57,6 +57,7 @@ function DelegateFields({
             <option value="Missionary">Missionary</option>
             <option value="Mwife">Missionary's Wife</option>
             <option value="MsK">Missionary's Kid</option>
+            <option value="LadyM">Lady Missionary</option>
             <option value="BS">Bible Student</option>
             <option value="ChW">Church Worker</option>
             <option value="Staff">Staff</option>

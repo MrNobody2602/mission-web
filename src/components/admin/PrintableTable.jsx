@@ -62,14 +62,12 @@ function RaffleCardLayout({ delegates, columnSet }) {
             style={{ breakInside: "avoid" }}
           >
             <p className="font-semibold">{title}</p>
+            <p className="text-black-600 font-bold">{delegate.ref_code}</p>
             <div className="bg-gray-500 text-white">
               <p className="mt-1 font-bold">
                 {delegate.firstname} {delegate.lastname}
               </p>
             </div>
-            <p className="text-gray-600">
-              {DESIGNATIONS[delegate.designation] || delegate.designation}
-            </p>
           </div>
         ))}
       </div>

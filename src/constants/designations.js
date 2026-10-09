@@ -5,6 +5,7 @@ export const DESIGNATIONS = {
   Missionary: "Missionary",
   Mwife: "Missionary's Wife",
   MsK: "Missionary's Kid",
+  LadyM: "Lady Missionary",
   BS: "Bible Student",
   ChW: "Church Worker",
   Staff: "Staff",

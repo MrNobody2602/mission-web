@@ -53,7 +53,7 @@ function AdminVolunteerRegister() {
       if (err.response && err.response.status === 422) {
         setErrors(err.response.data.errors);
       } else {
-        showToast("Failed tot register volunteer.", "error");
+        showToast("Failed to register volunteer.", "error");
       }
     } finally {
       setSubmitting(false);

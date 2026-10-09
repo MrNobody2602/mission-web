@@ -13,9 +13,9 @@ import { useToast } from "../ToastNotification";
 import { COMMITTEES } from "../../constants/committees";
 import Modal from "../Modal";
 import VolunteerEditModal from "./VolunteerEditModal";
-import PrintableIdCards from "./PrintableIdCards";
+import VolunteerPrintableIdCards from "./VolunteerPrintableIdCards";
 import PrintableVolunteerTable from "./PrintableVolunteerTable";
-import { ID_TEMPLATE } from "../../constants/idTemplate";
+import { VOLUNTEER_ID_TEMPLATE } from "../../constants/idTemplate";
 import SortableHeader from "./SortableHeader";
 
 const PER_PAGE = 10;
@@ -49,13 +49,21 @@ function AdminVolunteers() {
   useEffect(() => {
     if (!printIdMode) return;
 
-    const img = new Image();
-    img.src = ID_TEMPLATE.image;
+    let cancelled = false;
 
     const triggerPrint = () => {
-      window.print();
-      setPrintIdMode(false);
+      if (cancelled) return;
+      // wait two frames so the cards are painted with the background
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          window.print();
+          setPrintIdMode(false);
+        }),
+      );
     };
+
+    const img = new Image();
+    img.src = VOLUNTEER_ID_TEMPLATE.image;
 
     if (img.complete) {
       triggerPrint();
@@ -63,6 +71,10 @@ function AdminVolunteers() {
       img.onload = triggerPrint;
       img.onerror = triggerPrint;
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [printIdMode]);
 
   const filtered = volunteers.filter((v) => {
@@ -324,7 +336,9 @@ function AdminVolunteers() {
       </div>
 
       {printIdMode ? (
-        <PrintableIdCards delegates={filtered.filter((v) => !v.id_printed)} />
+        <VolunteerPrintableIdCards
+          volunteers={filtered.filter((v) => !v.id_printed)}
+        />
       ) : (
         <PrintableVolunteerTable volunteers={filtered} />
       )}

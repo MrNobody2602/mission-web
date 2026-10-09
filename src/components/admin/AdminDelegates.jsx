@@ -485,7 +485,7 @@ function AdminDelegates() {
                       </td>
                     )}
 
-                    {showCol("transportatio") && (
+                    {showCol("transportation") && (
                       <td className="px-4 py-3 align-top">
                         <StatusBadge value={delegate.transportation_provided} />
                       </td>

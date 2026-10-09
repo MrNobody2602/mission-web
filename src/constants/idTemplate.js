@@ -1,5 +1,5 @@
 export const ID_TEMPLATE = {
-  image: "/id-template.jpg",
+  image: "/bg-delegate.jpg",
   cardWidthIn: 3.6,
   cardHeightIn: 2.5, // keep ratio matching your template image
   cardsPerRow: 2,
@@ -19,10 +19,19 @@ export const ID_TEMPLATE = {
       left: "50%",
       transform: "translate(-50%, -50%)",
       fontSize: "0.17in",
-      color: "#ffffff",
+      color: "#000000",
       fontWeight: "700",
       textAlign: "center",
       width: "90%",
     },
+  },
+};
+
+export const VOLUNTEER_ID_TEMPLATE = {
+  ...ID_TEMPLATE,
+  image: "/bg-volunteer.jpg",
+  fields: {
+    idNo: { ...ID_TEMPLATE.fields.idNo },
+    fullName: { ...ID_TEMPLATE.fields.fullName },
   },
 };
