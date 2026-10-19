@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { flushSync } from "react-dom";
 import {
   Search,
   Pencil,
@@ -47,6 +48,9 @@ function AdminDelegates() {
   const [deleting, setDeleting] = useState(false);
   const { showToast } = useToast();
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [printBatch, setPrintBatch] = useState([]);
+  const [showPrintConfirm, setShowPrintConfirm] = useState(false);
+  const [confirmingPrint, setConfirmingPrint] = useState(false);
 
   const filter = searchParams.get("filter") || "all";
   const designationFilter = searchParams.get("designation") || "";
@@ -199,7 +203,7 @@ function AdminDelegates() {
       "designation",
       "contact",
       "accommodation",
-      "transportation",
+      // "transportation",
     ],
     transportation: [
       "id",
@@ -231,6 +235,41 @@ function AdminDelegates() {
     }
   };
 
+  // Confirmation Banner and Handler to confirm is the Id's will be marked as printed
+  const handleConfirmBatchPrinted = async () => {
+    if (confirmingPrint) return;
+    setConfirmingPrint(true);
+
+    try {
+      // Only toggle delegates not yet marked, so reprints don't get un-marked
+      const toMark = printBatch.filter((d) => !d.id_printed);
+
+      if (toMark.length > 0) {
+        await Promise.all(
+          toMark.map((d) => api.patch(`/delegates/${d.id}/toggle-printed`)),
+        );
+        const response = await api.get("/delegates");
+        setDelegates(response.data);
+        showToast(`Marked ${toMark.length} delegate(s) as printed.`);
+      } else {
+        showToast("Reprint complete. No status changes needed.");
+      }
+
+      setPrintBatch([]);
+      setShowPrintConfirm(false);
+    } catch {
+      showToast("Failed to update print status.", "error");
+    } finally {
+      setConfirmingPrint(false);
+    }
+  };
+
+  const byRefCode = (a, b) =>
+    a.ref_code.localeCompare(b.ref_code, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
+
   // ID DELEGATES PRINT HANDLER
   const handlePrintClick = () => {
     if (filter !== "all") {
@@ -238,16 +277,46 @@ function AdminDelegates() {
       return;
     }
 
-    const img = new Image();
-    img.src = ID_TEMPLATE.image;
+    // When searching or filtering by designation, print exactly those delegates
+    const isNarrowed = activeSearchTerms.length > 0 || designationFilter !== "";
 
-    if (img.complete) {
-      window.print();
-    } else {
-      img.onload = () => window.print();
-      img.onerror = () => window.print();
+    const batch = isNarrowed
+      ? [...filteredDelegates].sort(byRefCode)
+      : delegates
+          .filter((d) => !d.id_printed)
+          .sort(byRefCode)
+          .slice(0, ID_TEMPLATE.cardsPerPage);
+
+    if (batch.length === 0) {
+      showToast(
+        isNarrowed
+          ? "No delegates match your search."
+          : "All IDs are already printed.",
+      );
+      return;
     }
+
+    const doPrint = () => {
+      flushSync(() => setPrintBatch(batch));
+      window.print();
+    };
+
+    const img = new Image();
+    img.onload = doPrint;
+    img.onerror = doPrint;
+    img.src = ID_TEMPLATE.image;
   };
+
+  // Listen for the print dialog closing, then reveal the confirm step
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      if (printBatch.length > 0) {
+        setShowPrintConfirm(true);
+      }
+    };
+    window.addEventListener("afterprint", handleAfterPrint);
+    return () => window.removeEventListener("afterprint", handleAfterPrint);
+  }, [printBatch]);
 
   return (
     <>
@@ -309,6 +378,33 @@ function AdminDelegates() {
           </button>
         )}
 
+        {showPrintConfirm && printBatch.length > 0 && (
+          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-sm text-amber-800 min-w-0">
+              Did these {printBatch.length} ID cards print successfully?
+              <div className="text-xs text-amber-600 mt-1 break-words">
+                {printBatch.map((d) => d.ref_code).join(", ")}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2 w-full sm:w-auto sm:flex-row sm:flex-shrink-0">
+              <button
+                onClick={() => setShowPrintConfirm(false)}
+                className="w-full sm:w-auto border border-gray-300 rounded px-4 py-2 text-sm text-gray-600"
+              >
+                Not yet
+              </button>
+              <button
+                onClick={handleConfirmBatchPrinted}
+                disabled={confirmingPrint}
+                className="w-full sm:w-auto bg-green-600 text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-60"
+              >
+                {confirmingPrint ? "Marking...." : "Yes, mark as printed"}
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-between bg-gray-100 rounded-md px-4 py-3 mb-4 text-sm">
           <span className="text-gray-600">
             Showing <strong>{filteredDelegates.length} </strong>filtered records{" "}
@@ -346,6 +442,14 @@ function AdminDelegates() {
                     <th className="px-4 py-3 font-medium print:hidden">
                       Printed
                     </th>
+                  )}
+                  {showCol("id") && (
+                    <SortableHeader
+                      label="Sys ID"
+                      sortKey="id"
+                      sortConfig={sortConfig}
+                      onSort={handleSort}
+                    />
                   )}
                   {showCol("id") && (
                     <SortableHeader
@@ -437,6 +541,9 @@ function AdminDelegates() {
                         </div>
                       </td>
                     )}
+                    <td className="px-4 py-3 font-semibold text-blue-700">
+                      {delegate.id}
+                    </td>
                     <td className="px-4 py-3 font-semibold text-blue-700">
                       {delegate.ref_code}
                     </td>
@@ -563,9 +670,7 @@ function AdminDelegates() {
       </div>
 
       {filter === "all" ? (
-        <PrintableIdCards
-          delegates={filteredDelegates.filter((d) => !d.id_printed)}
-        />
+        <PrintableIdCards delegates={printBatch} />
       ) : (
         <PrintableTable delegates={filteredDelegates} columnSet={filter} />
       )}

@@ -74,7 +74,7 @@ function RegistrationForm() {
         newErrors[`delegates.${i}.firstname`] = ["Firstname is required."];
       if (!delegate.lastname.trim())
         newErrors[`delegates.${i}.lastname`] = ["Lastname is required."];
-      if (!delegate.age) newErrors[`delegates.${i}.age`] = ["Age is required."];
+      // if (!delegate.age) newErrors[`delegates.${i}.age`] = ["Age is required."];
       if (!delegate.email.trim()) {
         newErrors[`delegates.${i}.email`] = ["Email is required."];
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(delegate.email)) {

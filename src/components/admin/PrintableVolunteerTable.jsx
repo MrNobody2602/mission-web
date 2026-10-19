@@ -1,6 +1,8 @@
+import PrintPortal from "../../constants/printPortal";
+
 function PrintableVolunteerTable({ volunteers }) {
   return (
-    <div className="hidden print:block p-6">
+    <PrintPortal>
       <h1 className="text-xl font-bold mb-4">Volunteers List</h1>
       <table className="w-full text-sm border-collapse">
         <thead>
@@ -27,7 +29,7 @@ function PrintableVolunteerTable({ volunteers }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </PrintPortal>
   );
 }
 

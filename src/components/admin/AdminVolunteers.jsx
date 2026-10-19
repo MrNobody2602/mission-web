@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { flushSync } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import {
   Pencil,
@@ -29,7 +30,10 @@ function AdminVolunteers() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
-  const [printIdMode, setPrintIdMode] = useState(false);
+  const [printBatch, setPrintBatch] = useState(false);
+  const [printMode, setPrintMode] = useState("table"); // "ids" | "table"
+  const [showPrintConfirm, setShowPrintConfirm] = useState(false);
+  const [confirmingPrint, setConfirmingPrint] = useState(false);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
   const { showToast } = useToast();
   const committeeFilter = searchParams.get("committee") || "";
@@ -46,36 +50,36 @@ function AdminVolunteers() {
     setCurrentPage(1);
   }, [committeeFilter, searchText]);
 
-  useEffect(() => {
-    if (!printIdMode) return;
+  // useEffect(() => {
+  //   if (!printIdMode) return;
 
-    let cancelled = false;
+  //   let cancelled = false;
 
-    const triggerPrint = () => {
-      if (cancelled) return;
-      // wait two frames so the cards are painted with the background
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          window.print();
-          setPrintIdMode(false);
-        }),
-      );
-    };
+  //   const triggerPrint = () => {
+  //     if (cancelled) return;
+  //     // wait two frames so the cards are painted with the background
+  //     requestAnimationFrame(() =>
+  //       requestAnimationFrame(() => {
+  //         window.print();
+  //         setPrintIdMode(false);
+  //       }),
+  //     );
+  //   };
 
-    const img = new Image();
-    img.src = VOLUNTEER_ID_TEMPLATE.image;
+  //   const img = new Image();
+  //   img.src = VOLUNTEER_ID_TEMPLATE.image;
 
-    if (img.complete) {
-      triggerPrint();
-    } else {
-      img.onload = triggerPrint;
-      img.onerror = triggerPrint;
-    }
+  //   if (img.complete) {
+  //     triggerPrint();
+  //   } else {
+  //     img.onload = triggerPrint;
+  //     img.onerror = triggerPrint;
+  //   }
 
-    return () => {
-      cancelled = true;
-    };
-  }, [printIdMode]);
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, [printIdMode]);
 
   const filtered = volunteers.filter((v) => {
     if (committeeFilter && v.committee !== committeeFilter) return false;
@@ -154,6 +158,79 @@ function AdminVolunteers() {
     }
   };
 
+  const byRefCode = (a, b) =>
+    a.ref_code.localeCompare(b.ref_code, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
+
+  // Print the first N unprinted volunteer IDs
+  const handlePrintIdClick = () => {
+    const batch = volunteers
+      .filter((v) => !v.id_printed)
+      .sort(byRefCode)
+      .slice(0, VOLUNTEER_ID_TEMPLATE.cardsPerPage);
+
+    if (batch.length === 0) {
+      showToast("All volunteer IDs are already printed.");
+      return;
+    }
+
+    const doPrint = () => {
+      flushSync(() => {
+        setPrintBatch(batch);
+        setPrintMode("ids");
+      });
+      window.print();
+    };
+
+    const img = new Image();
+    img.onload = doPrint;
+    img.onerror = doPrint;
+    img.src = VOLUNTEER_ID_TEMPLATE.image;
+  };
+
+  // Print the table (clears any pending ID batch so cards don't print)
+  const handlePrintTableClick = () => {
+    flushSync(() => {
+      setPrintMode("table");
+      setShowPrintConfirm(false);
+      setPrintBatch([]);
+    });
+    window.print();
+  };
+
+  const handleConfirmBatchPrinted = async () => {
+    if (confirmingPrint) return;
+    setConfirmingPrint(true);
+
+    try {
+      await Promise.all(
+        printBatch.map((v) => api.patch(`/volunteers/${v.id}/toggle-printed`)),
+      );
+      const response = await api.get("/volunteers");
+      setVolunteers(response.data);
+      showToast(`Marked ${printBatch.length} volunteer(s) as printed.`);
+      setPrintBatch([]);
+      setShowPrintConfirm(false);
+    } catch {
+      showToast("Failed to update print status.", "error");
+    } finally {
+      setConfirmingPrint(false);
+    }
+  };
+
+  // Reveal the confirm banner once the print dialog closes
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      if (printMode === "ids" && printBatch.length > 0) {
+        setShowPrintConfirm(true);
+      }
+    };
+    window.addEventListener("afterprint", handleAfterPrint);
+    return () => window.removeEventListener("afterprint", handleAfterPrint);
+  }, [printBatch, printMode]);
+
   return (
     <>
       <div className="p-4 md:p-8 print:hidden">
@@ -167,6 +244,32 @@ function AdminVolunteers() {
           onChange={(e) => setSearchText(e.target.value)}
         />
 
+        {showPrintConfirm && printBatch.length > 0 && (
+          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-4 flex items-center justify-between">
+            <div className="text-sm text-amber-800">
+              Did these {printBatch.length} ID cards print successfully?
+              <div className="text-xs text-amber-600 mt-1">
+                {printBatch.map((v) => v.ref_code).join(", ")}
+              </div>
+            </div>
+            <div className="flex gap-2 flex-shrink-0">
+              <button
+                onClick={() => setShowPrintConfirm(false)}
+                className="border border-gray-300 rounded px-4 py-2 text-sm text-gray-600"
+              >
+                Not yet
+              </button>
+              <button
+                onClick={handleConfirmBatchPrinted}
+                disabled={confirmingPrint}
+                className="bg-green-600 text-white rounded px-4 py-2 text-sm font-semibold"
+              >
+                {confirmingPrint ? "Marking..." : "Yes, mark as printed"}
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-between bg-gray-100 rounded-md px-4 py-3 mb-4 text-sm">
           <span className="text-gray-600">
             Showing <strong>{filtered.length}</strong> volunteer
@@ -177,14 +280,14 @@ function AdminVolunteers() {
           </span>
           <div className="flex gap-2">
             <button
-              onClick={() => window.print()}
+              onClick={handlePrintTableClick}
               className="flex items-center gap-2 bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-[#1e2f52] transition-colors"
             >
               <Printer size={15} />
               Print Volunteers Table
             </button>
             <button
-              onClick={() => setPrintIdMode(true)}
+              onClick={handlePrintIdClick}
               className="flex items-center gap-2 bg-blue-700 text-white px-4 y-2
               rounded-md text-sm font-medium hover:bg-[#1e2f52] transition-colors"
             >
@@ -335,10 +438,8 @@ function AdminVolunteers() {
         )}
       </div>
 
-      {printIdMode ? (
-        <VolunteerPrintableIdCards
-          volunteers={filtered.filter((v) => !v.id_printed)}
-        />
+      {printMode === "ids" ? (
+        <VolunteerPrintableIdCards volunteers={printBatch} />
       ) : (
         <PrintableVolunteerTable volunteers={filtered} />
       )}

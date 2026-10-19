@@ -50,8 +50,8 @@ function StepTransportAccommodation({ formData, updateField, errors }) {
         field="accommodation_provided"
         value={formData.accommodation_provided}
         updateField={updateField}
-        yesText="Yes, I will be staying in the accommodation provided."
-        noText="No, I will provide my own accommodation during the conference."
+        yesText="Yes, I am requesting accommodation."
+        noText="No, I do not need accommodation."
         error={errors.accommodation_provided}
       />
       <RadioGroup
@@ -59,8 +59,8 @@ function StepTransportAccommodation({ formData, updateField, errors }) {
         field="transportation_provided"
         value={formData.transportation_provided}
         updateField={updateField}
-        yesText="Yes, I will be using the transportation provided."
-        noText="No, I will provide my own transportation during the conference."
+        yesText="Yes, I am requesting transportation."
+        noText="No, I do not need transportation."
         error={errors.transportation_provided}
       />
       <div className="mt-2">

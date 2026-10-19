@@ -15,11 +15,11 @@ export const PRINT_COLUMNS = {
       label: "Needs Accomm",
       type: "boolean",
     },
-    {
-      key: "transporration_provided",
-      label: "Needs Transpo",
-      type: "boolean",
-    },
+    // {
+    //   key: "transporration_provided",
+    //   label: "Needs Transpo",
+    //   type: "boolean",
+    // },
     { key: "notes", label: "Notes" },
   ],
   transportation: [

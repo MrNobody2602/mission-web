@@ -1,5 +1,6 @@
 import { PRINT_COLUMNS } from "../../constants/printColumns";
 import { DESIGNATIONS } from "../../constants/designations";
+import PrintPortal from "../../constants/printPortal";
 
 function getFieldValue(delegate, col) {
   if (col.key === "fullname")
@@ -12,7 +13,7 @@ function getFieldValue(delegate, col) {
 
 function NotesCardLayout({ delegates }) {
   return (
-    <div className="hidden print:block p-6">
+    <PrintPortal>
       <h1 className="text-lg font-bold mb-4">Delegates Special Request</h1>
       <div className="space-y-3">
         {delegates.map((delegate) => (
@@ -44,16 +45,16 @@ function NotesCardLayout({ delegates }) {
           </div>
         ))}
       </div>
-    </div>
+    </PrintPortal>
   );
 }
 
 function RaffleCardLayout({ delegates, columnSet }) {
-  const title = columnSet === "mensraffle" ? "Men's Raffle" : "Ladies Raffle";
+  // const title = columnSet === "mensraffle" ? "Men's Raffle" : "Ladies Raffle";
 
   return (
-    <div className="hidden print:block p-6">
-      <h1 className="text-lg font-bold mb-4">{title} List</h1>
+    <PrintPortal>
+      {/* <h1 className="text-lg font-bold mb-4">{title} List</h1> */}
       <div className="grid grid-cols-3 gap-3">
         {delegates.map((delegate) => (
           <div
@@ -61,7 +62,7 @@ function RaffleCardLayout({ delegates, columnSet }) {
             className="border border-blue-500 p-3 text-center text-sm"
             style={{ breakInside: "avoid" }}
           >
-            <p className="font-semibold">{title}</p>
+            {/* <p className="font-semibold">{title}</p>4 */}
             <p className="text-black-600 font-bold">{delegate.ref_code}</p>
             <div className="bg-gray-500 text-white">
               <p className="mt-1 font-bold">
@@ -71,7 +72,7 @@ function RaffleCardLayout({ delegates, columnSet }) {
           </div>
         ))}
       </div>
-    </div>
+    </PrintPortal>
   );
 }
 
@@ -87,7 +88,7 @@ function PrintableTable({ delegates, columnSet }) {
   const columns = PRINT_COLUMNS[columnSet] || [];
 
   return (
-    <div className="hidden print:block p-6">
+    <PrintPortal>
       <h1 className="text-lg font-bold mb-4 capitalize">
         {columnSet} List {delegates.length}
       </h1>
@@ -124,7 +125,7 @@ function PrintableTable({ delegates, columnSet }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </PrintPortal>
   );
 }
 

@@ -3,7 +3,7 @@ export const COMMITTEES = {
   food: "Food",
   multimedia: "Multimedia Team",
   registration: "Registration",
-  prod: "Prod Team",
+  prod: "Production Team",
   finance: "Finance",
   medical: "Medical",
   physical: "Physical Arrangement",

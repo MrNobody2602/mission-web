@@ -34,8 +34,8 @@ function AdminVolunteerRegister() {
       newErrors.firstname = ["Firstname is required."];
     if (!form.lastname.trim()) newErrors.lastname = ["Lastname is required."];
     // if (!form.nickname.trim()) newErrors.nickname = ["Nickname is required."];
-    if (!form.contact_number)
-      newErrors.contact_number = ["Contact number is required."];
+    // if (!form.contact_number)
+    //   newErrors.contact_number = ["Contact number is required."];
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;

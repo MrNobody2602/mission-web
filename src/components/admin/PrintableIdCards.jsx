@@ -1,4 +1,6 @@
-import { ID_TEMPLATE } from "../../constants/idTemplate";
+import { ID_TEMPLATE, getFirstNameSize } from "../../constants/idTemplate";
+import { DESIGNATIONS } from "../../constants/designations";
+import PrintPortal from "../../constants/PrintPortal";
 
 function chunkArray(array, size) {
   const chunks = [];
@@ -10,9 +12,10 @@ function chunkArray(array, size) {
 
 function PrintableIdCards({ delegates }) {
   const pages = chunkArray(delegates, ID_TEMPLATE.cardsPerPage);
+  const f = ID_TEMPLATE.fields;
 
   return (
-    <div className="hidden print:block">
+    <PrintPortal>
       {pages.map((pageDelegates, pageIndex) => (
         <div
           key={pageIndex}
@@ -21,33 +24,49 @@ function PrintableIdCards({ delegates }) {
             gridTemplateColumns: `repeat(${ID_TEMPLATE.cardsPerRow}, ${ID_TEMPLATE.cardWidthIn}in)`,
             gap: `${ID_TEMPLATE.gapIn}in`,
             justifyContent: "center",
+            alignContent: "start",
             pageBreakAfter: pageIndex < pages.length - 1 ? "always" : "auto",
-            padding: "0.25in 0",
+            breakAfter: pageIndex < pages.length - 1 ? "page" : "auto",
+            padding: 0,
+            background: "#fff",
           }}
         >
           {pageDelegates.map((delegate) => (
             <div
               key={delegate.id}
-              className="relative"
+              className="relative overflow-hidden"
               style={{
                 width: `${ID_TEMPLATE.cardWidthIn}in`,
                 height: `${ID_TEMPLATE.cardHeightIn}in`,
                 backgroundImage: `url(${ID_TEMPLATE.image})`,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
+                breakInside: "avoid",
+                WebkitPrintColorAdjust: "exact",
+                printColorAdjust: "exact",
               }}
             >
-              <div className="absolute" style={ID_TEMPLATE.fields.idNo}>
-                {delegate.ref_code}
+              <div style={f.idNo}>{delegate.ref_code}</div>
+
+              <div style={f.nameLabel}>Delegate Name:</div>
+              <div
+                style={{
+                  ...f.firstName,
+                  fontSize: getFirstNameSize(delegate.firstname, 0.4),
+                }}
+              >
+                {delegate.firstname}
               </div>
-              <div className="absolute" style={ID_TEMPLATE.fields.fullName}>
-                {delegate.firstname} {delegate.lastname}
+              <div style={f.lastName}>{delegate.lastname}</div>
+
+              <div style={f.designation}>
+                {DESIGNATIONS[delegate.designation] || delegate.designation}
               </div>
             </div>
           ))}
         </div>
       ))}
-    </div>
+    </PrintPortal>
   );
 }
 
