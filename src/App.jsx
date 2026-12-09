@@ -9,6 +9,8 @@ import AdminDelegates from "./components/admin/AdminDelegates";
 import ProtectedRoute from "./components/admin/ProtectedRoute";
 import AdminVolunteerRegister from "./components/admin/AdminVolunteerRegister";
 import AdminVolunteers from "./components/admin/AdminVolunteers";
+import AdminMeals from "./components/admin/AdminMeals";
+import AdminChurches from "./components/admin/AdminChurches";
 
 function App() {
   return (
@@ -29,11 +31,13 @@ function App() {
             >
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="delegates" element={<AdminDelegates />} />
+              <Route path="meals" element={<AdminMeals />} />
               <Route
                 path="volunteers/register"
                 element={<AdminVolunteerRegister />}
               />
               <Route path="volunteers" element={<AdminVolunteers />} />
+              <Route path="churches" element={<AdminChurches />} />
             </Route>
           </Routes>
         </BrowserRouter>

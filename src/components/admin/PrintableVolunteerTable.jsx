@@ -1,4 +1,4 @@
-import PrintPortal from "../../constants/printPortal";
+import PrintPortal from "../../constants/PrintPortal";
 
 function PrintableVolunteerTable({ volunteers }) {
   return (

@@ -1,6 +1,6 @@
 import { PRINT_COLUMNS } from "../../constants/printColumns";
 import { DESIGNATIONS } from "../../constants/designations";
-import PrintPortal from "../../constants/printPortal";
+import PrintPortal from "../../constants/PrintPortal";
 
 function getFieldValue(delegate, col) {
   if (col.key === "fullname")
@@ -68,6 +68,9 @@ function RaffleCardLayout({ delegates, columnSet }) {
               <p className="mt-1 font-bold">
                 {delegate.firstname} {delegate.lastname}
               </p>
+              {/* <p className="mt-1 font-bold">
+                {DESIGNATIONS[delegate.designation]}
+              </p> */}
             </div>
           </div>
         ))}
@@ -101,7 +104,7 @@ function PrintableTable({ delegates, columnSet }) {
             {columns.map((col) => (
               <th
                 key={col.key}
-                className="border border-gray-400 px-2 py-3 text-left bg-gray-100"
+                className="border border-gray-400 px-2 py-3 text-center bg-gray-100"
                 // style={{ width: col.key === "notes" ? "30%" : undefined }}
               >
                 {col.label}

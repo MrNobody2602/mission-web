@@ -13,7 +13,8 @@ import {
   Menu,
   X,
   UserPlus,
-  CirclePlus,
+  Utensils,
+  Church,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { COMMITTEES } from "../../constants/committees";
@@ -100,7 +101,7 @@ function AdminLayout() {
     <>
       <nav className="flex-1 px-6 space-y-4 overflow-y-auto">
         <div>
-          <p className="px-3 mt-2 text-xs font-semibold text-gray-400 uppercase tracking-wde mb-2">
+          <p className="px-3 mt-6 text-xs font-semibold text-gray-400 uppercase tracking-wde mb-2">
             Home
           </p>
           <NavLink
@@ -169,6 +170,22 @@ function AdminLayout() {
             </div>
           </div>
         </div>
+
+        {/* Delegates Meal Tracker */}
+        <NavLink
+          to="/admin/meals"
+          onClick={() => setMobileOpen(false)}
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors duration-200 ${
+              isActive
+                ? "bg-blue-700 text-white"
+                : "text-gray-600 hover:bg-gray-100"
+            }`
+          }
+        >
+          <Utensils size={18} />
+          Delegates Meal Tracker
+        </NavLink>
 
         {/* VOLUNTEERS  */}
         <div className="mt-4">
@@ -245,6 +262,23 @@ function AdminLayout() {
             </div>
           </div>
         </div>
+
+        {/* Edit Church Information */}
+        <NavLink
+          to="/admin/churches"
+          onClick={() => setMobileOpen(false)}
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium
+          transition-colors duration-200 ${
+            isActive
+              ? "bg-blue-700 text-white"
+              : " text-gray-600 hover:bg-gray-100"
+          }`
+          }
+        >
+          <Church size={18} />
+          Churches
+        </NavLink>
       </nav>
     </>
   );
@@ -264,7 +298,7 @@ function AdminLayout() {
           <aside className="relative w-64 bg-white flex flex-col animate-fade-in">
             <button
               onClick={() => setMobileOpen(false)}
-              className="absolute top-4 right-4 text-gray-400"
+              className="absolute top-2 right-4 text-gray-400"
             >
               <X size={20} />
             </button>

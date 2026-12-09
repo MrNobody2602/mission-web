@@ -9,4 +9,6 @@ export const COMMITTEES = {
   physical: "Physical Arrangement",
   program: "Program",
   accommodation: "Accommodation",
+  security: "Security",
+  usher: "Usher",
 };

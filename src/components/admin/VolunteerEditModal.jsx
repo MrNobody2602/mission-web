@@ -4,6 +4,7 @@ import api from "../../api/axios";
 import { useToast } from "../ToastNotification";
 import { COMMITTEES } from "../../constants/committees";
 import { X } from "lucide-react";
+import { hasChanges } from "../../utils/hasChanges";
 
 function VolunteerEditModal({ volunteer, isOpen, onClose, onUpdated }) {
   const [form, setForm] = useState(null);
@@ -19,6 +20,14 @@ function VolunteerEditModal({ volunteer, isOpen, onClose, onUpdated }) {
   if (!volunteer || !form) return null;
 
   const updateForm = (field, value) => setForm({ ...form, [field]: value });
+
+  const changed = hasChanges(form, volunteer, [
+    "firstname",
+    "lastname",
+    "nickname",
+    "contact_number",
+    "committee",
+  ]);
 
   const handleSave = async () => {
     setSaving(true);
@@ -118,7 +127,7 @@ function VolunteerEditModal({ volunteer, isOpen, onClose, onUpdated }) {
               <input
                 className="w-full border border-slate-300 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 type="text"
-                value={form.contact_number}
+                value={form.contact_number ?? ""}
                 onChange={(e) => {
                   const digitsOnly = e.target.value.replace(/[^0-9]/g, "");
                   updateForm("contact_number", digitsOnly);
@@ -133,14 +142,16 @@ function VolunteerEditModal({ volunteer, isOpen, onClose, onUpdated }) {
       <div className="px-6 py-3.5 bg-white border-t border-slate-200 flex justify-end gap-2.5">
         <button
           onClick={onClose}
-          className="border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 font-medium text-sm px-4 py-2 rounded-lg transition-colors"
+          className="border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 font-medium
+          text-sm px-4 py-2 rounded-lg transition-colors"
         >
           Cancel
         </button>
         <button
           onClick={handleSave}
-          disabled={saving}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm px-5 py-2 rounded-lg transition-colors shadow-sm disabled:opacity-50"
+          disabled={saving || !changed}
+          className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm px-5 py-2
+          rounded-lg transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {saving ? "Saving..." : "Save Changes"}
         </button>

@@ -4,6 +4,7 @@ import api from "../../api/axios";
 import { useToast } from "../ToastNotification";
 import { DESIGNATIONS } from "../../constants/designations";
 import { X, Phone, Mail, CheckCircle2, XCircle } from "lucide-react";
+import { hasChanges } from "../../utils/hasChanges";
 
 function DelegateDetailModal({
   delegate,
@@ -15,11 +16,13 @@ function DelegateDetailModal({
   const [mode, setMode] = useState("view");
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [original, setOriginal] = useState(null);
   const { showToast } = useToast();
 
   useEffect(() => {
     if (delegate) {
       setForm({ ...delegate });
+      setOriginal(delegate);
       setMode(initialMode || "view");
     }
   }, [delegate, initialMode]);
@@ -27,6 +30,19 @@ function DelegateDetailModal({
   if (!delegate || !form) return null;
 
   const updateForm = (field, value) => setForm({ ...form, [field]: value });
+
+  const changed = hasChanges(form, original, [
+    "designation",
+    "firstname",
+    "lastname",
+    "age",
+    "email",
+    "contact_number",
+    "accommodation_provided",
+    "transportation_provided",
+    "medical_provided",
+    "notes",
+  ]);
 
   const handleSave = async () => {
     setSaving(true);
@@ -47,6 +63,7 @@ function DelegateDetailModal({
       });
       const updatedData = response.data;
       setForm(updatedData);
+      setOriginal(updatedData);
       onUpdated(updatedData);
       showToast("Delegate updated successfully!");
       setMode("view");
@@ -270,14 +287,17 @@ function DelegateDetailModal({
         ) : (
           <>
             <button
-              onClick={() => setMode("view")}
+              onClick={() => {
+                setForm({ ...original });
+                setMode("view");
+              }}
               className="border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 font-medium text-sm px-4 py-2 rounded-lg transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || !changed}
               className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm px-5 py-2 rounded-lg transition-colors shadow-sm disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Changes"}
