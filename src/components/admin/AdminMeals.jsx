@@ -309,7 +309,7 @@ function AdminMeals() {
         <Modal
           isOpen={allSummaryOpen}
           onClose={() => setAllSummaryOpen(false)}
-          maxWidth="max-w-4xl"
+          className="max-w-4xl"
         >
           <h2 className="text-lg font-bold text-blue-700 mb-4">
             Meal Summary by Designation
@@ -406,7 +406,7 @@ function AdminMeals() {
                 {MEALS.map((meal) => (
                   <td key={meal.key} className="px-1 py-1 text-center">
                     <span className="inline-block w-10 h-10 border border-black align-middle leading-none text-[12px]">
-                      {d[meal.key] ? "" : ""}
+                      {d[meal.key] ? "✔️" : ""}
                     </span>
                   </td>
                 ))}

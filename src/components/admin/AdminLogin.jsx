@@ -32,7 +32,7 @@ function AdminLogin() {
         onSubmit={handleSubmit}
         className="bg-white border border-gray-200 rounded-md p-8 w-full max-w-sm"
       >
-        <h1 className="text-xl font-bold text-blue-700 mb-6 text-cnter">
+        <h1 className="text-xl font-bold text-blue-700 mb-6 text-center">
           Admin Login
         </h1>
 

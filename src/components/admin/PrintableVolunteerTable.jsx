@@ -19,8 +19,7 @@ function PrintableVolunteerTable({ volunteers }) {
             <tr key={v.id} className="border-b border-gray-300">
               <td className="py-2 pr-2">{v.ref_code}</td>
               <td className="py-2 pr-2">
-                {v.firstname}
-                {v.lastname}
+                {v.firstname} {v.lastname}
               </td>
               <td className="py-2 pr-2">{v.nickname || ""}</td>
               <td className="py-2 pr-2">{v.committee}</td>

@@ -23,7 +23,7 @@ function InformationConfirmation({
           <div key={i} className="border-t pt-3">
             <p className="font-medium text-blue-700">Delegate {i + 1}</p>
             {delegate.is_head && (
-              <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0 5 rounded">
+              <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
                 Contact Person
               </span>
             )}

@@ -57,23 +57,34 @@ function AdminDelegates() {
 
   const [selectedDelegate, setSelectedDelegate] = useState(null);
   const [detailMode, setDetailMode] = useState("view");
+
   const handleDelegateUpdated = (updated) => {
     setDelegates(delegates.map((d) => (d.id === updated.id ? updated : d)));
   };
 
   useEffect(() => {
-    const fetchDelegates = () => {
-      api.get("/delegates").then((response) => {
-        setDelegates(response.data);
-      });
-    };
+    let cancelled = false;
+
+    const fetchDelegates = () =>
+      api
+        .get("/delegates")
+        .then((response) => {
+          if (!cancelled) setDelegates(response.data);
+        })
+        .catch((err) => {
+          console.error("Failed to fetch delegates:", err);
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
 
     fetchDelegates();
-    setLoading(false);
-
     const intervalId = setInterval(fetchDelegates, 5000);
 
-    return () => clearInterval(intervalId);
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+    };
   }, []);
 
   useEffect(() => {
@@ -164,7 +175,7 @@ function AdminDelegates() {
 
     try {
       await api.delete(`/delegates/${deleteTarget.id}`);
-      setDelegates(delegates.filter((d) => d.id !== deleteTarget.id));
+      setDelegates((prev) => prev.filter((d) => d.id !== deleteTarget.id));
       showToast(`Deleted ${deleteTarget.firstname} ${deleteTarget.lastname}.`);
       setDeleteTarget(null);
     } catch (err) {
@@ -227,8 +238,8 @@ function AdminDelegates() {
       const response = await api.patch(
         `/delegates/${delegate.id}/toggle-printed`,
       );
-      setDelegates(
-        delegates.map((d) => (d.id === delegate.id ? response.data : d)),
+      setDelegates((prev) =>
+        prev.map((d) => (d.id === delegate.id ? response.data : d)),
       );
     } catch {
       showToast("Failed to update print status.", "error");
@@ -620,7 +631,7 @@ function AdminDelegates() {
                             setDetailMode("edit");
                             setSelectedDelegate(delegate);
                           }}
-                          className="flex items-center gap-1 border border-green-300 text-green-600 text-xs font-medium px-3 py-1 5 rounded-md hover:bg-green-600 hover:text-white transition-colors"
+                          className="flex items-center gap-1 border border-green-300 text-green-600 text-xs font-medium px-3 py-1.5 rounded-md hover:bg-green-600 hover:text-white transition-colors"
                         >
                           <Pencil size={13} />
                         </button>
@@ -629,7 +640,7 @@ function AdminDelegates() {
                             e.stopPropagation();
                             setDeleteTarget(delegate);
                           }}
-                          className="flex items-center gap-1 border border-red-300 text-red-600 text-xs font-medium px-3 py-1 5 rounded-md hover:bg-red-600 hover:text-white transition-colors"
+                          className="flex items-center gap-1 border border-red-300 text-red-600 text-xs font-medium px-3 py-1.5 rounded-md hover:bg-red-600 hover:text-white transition-colors"
                         >
                           <Trash2 size={13} />
                         </button>
@@ -657,7 +668,9 @@ function AdminDelegates() {
                 Prev
               </button>
               <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p + 1))}
+                onClick={() =>
+                  setCurrentPage((p) => Math.min(totalPages, p + 1))
+                }
                 disabled={currentPage === totalPages}
                 className="flex items-center gap-1 border border-gray-300 rounded-md px-3 py-1.5 text-gray-600 disabled:opacity-40"
               >
@@ -676,7 +689,7 @@ function AdminDelegates() {
       )}
 
       <Modal isOpen={!!deleteTarget} onClose={() => setDeleteTarget(null)}>
-        <h2 className="text-lg font-bold text-yellow mb-2">
+        <h2 className="text-lg font-bold text-yellow-600 mb-2">
           Are you sure you want to delete this delegate?
         </h2>
         <p className="text-sm text-gray-600 mb-6">

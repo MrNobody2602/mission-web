@@ -1,0 +1,40 @@
+Here is every bug we've covered, numbered. Items 1 to 6 have full code from me, and the rest I only described, so you still need to apply them.
+
+Code provided
+AdminDelegates.jsx loading and errors: setLoading(false) ran before the response arrived, and failed fetches had no .catch. It now runs in .finally(), with a .catch and a cancelled flag for cleanup.
+AuthContext.jsx logout stuck: if /logout failed, the token stayed. The logout now uses try/catch/finally, and clearSession() always runs.
+AuthContext.jsx broken file:
+createContext was commented out.
+The Provider return was commented out, which made the app blank.
+catch { used err without declaring it.
+The bootstrap .catch left the stale Authorization header, so it now uses clearSession().
+The 401 interceptor is registered before the /me call.
+Stale closures with polling: setDelegates(delegates.map(...)) can overwrite fresh poll data. It's now setDelegates(prev => ...) in AdminDelegates and AdminVolunteers.
+AdminLayout.jsx logo path: ../../winbc.png is now /winbc.png.
+StepInformation.jsx duplicated designations: the options are now generated from DESIGNATIONS.
+Fix described, not yet written out
+AdminChurches.jsx: the typo editTargetm[...] crashes the page. Use hasChanges({ name, address }, editTarget, ["name", "address"]).
+StepTransportAccommodation.jsx: FormData.notes should be formData.notes.
+AdminVolunteers.jsx: printBatch starts as false but is used as an array. Use useState([]).
+Modal.jsx: AdminMeals passes maxWidth, which Modal ignores. Add a maxWidth prop.
+AdminMeals.jsx: the print stub checkbox is empty in both branches (? "" : ""). Use "✓" for the checked case.
+RegistrationForm.jsx: the toast type "errors" should be "error".
+RegistrationForm.jsx: validateStep2 checks a top-level medical_provided that doesn't exist, so remove that check.
+RegistrationForm.jsx: key={step === 1} should be key={step}.
+VolunteerPrintableIdCards.jsx: an empty nickname gives a blank card. Use nickname || firstname.
+PrintableVolunteerTable.jsx: the first and last names have no space between them, and the committee shows the raw code. Add a space and use COMMITTEES[v.committee].
+AdminDelegates.jsx pagination: change Math.max(1, p + 1) to Math.min(totalPages, p + 1).
+Tailwind typos:
+text-cnter becomes text-center.
+py-1 5 becomes py-1.5.
+text-yellow becomes text-yellow-600.
+px-4 y-2 becomes px-4 py-2.
+rounded:md becomes rounded-md.
+mb4 becomes mb-4.
+py-0 5 becomes py-0.5.
+tracking-wde becomes tracking-wide.
+axios.js: the hard-coded 127.0.0.1 should use import.meta.env.VITE_API_URL.
+index.html: the favicon type should be image/png, and the title is still mission-web.
+idTemplate.js: Montserrat is never loaded, so printed IDs fall back to a generic font. Load it with <link> or @font-face.
+
+If you'd like, I can write out the full corrected Modal.jsx, AdminChurches.jsx, and the other small files next.

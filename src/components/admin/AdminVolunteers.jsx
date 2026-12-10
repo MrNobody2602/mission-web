@@ -30,7 +30,7 @@ function AdminVolunteers() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
-  const [printBatch, setPrintBatch] = useState(false);
+  const [printBatch, setPrintBatch] = useState([false]);
   const [printMode, setPrintMode] = useState("table"); // "ids" | "table"
   const [showPrintConfirm, setShowPrintConfirm] = useState(false);
   const [confirmingPrint, setConfirmingPrint] = useState(false);
@@ -115,6 +115,8 @@ function AdminVolunteers() {
     return 0;
   });
 
+  useEffect;
+
   const totalPages = Math.max(1, Math.ceil(sortedVolunteers.length / PER_PAGE));
   const pageItems = sortedVolunteers.slice(
     (currentPage - 1) * PER_PAGE,
@@ -125,7 +127,7 @@ function AdminVolunteers() {
     setDeleting(true);
     try {
       await api.delete(`/volunteers/${deleteTarget.id}`);
-      setVolunteers(volunteers.filter((v) => v.id !== deleteTarget.id));
+      setVolunteers((prev) => prev.filter((v) => v.id !== deleteTarget.id));
       showToast(`Removed ${deleteTarget.firstname} ${deleteTarget.lastname}.`);
       setDeleteTarget(null);
     } catch (err) {
@@ -150,8 +152,8 @@ function AdminVolunteers() {
       const response = await api.patch(
         `/volunteers/${volunteer.id}/toggle-printed`,
       );
-      setVolunteers(
-        volunteers.map((v) => (v.id === volunteer.id ? response.data : v)),
+      setVolunteers((prev) =>
+        prev.map((v) => (v.id === volunteer.id ? response.data : v)),
       );
     } catch {
       showToast("Failed to update print status.", "error");
@@ -288,7 +290,7 @@ function AdminVolunteers() {
             </button>
             <button
               onClick={handlePrintIdClick}
-              className="flex items-center gap-2 bg-blue-700 text-white px-4 y-2
+              className="flex items-center gap-2 bg-blue-700 text-white px-4 py-2
               rounded-md text-sm font-medium hover:bg-[#1e2f52] transition-colors"
             >
               <IdCardLanyard size={15} />
@@ -297,7 +299,7 @@ function AdminVolunteers() {
           </div>
         </div>
 
-        <div className="bg-white border border-gray-200 rounded:md overflow-x-auto animate-fade-in">
+        <div className="bg-white border border-gray-200 rounded-md overflow-x-auto animate-fade-in">
           {loading ? (
             <div className="p-8 text-center text-gray-400">Loading...</div>
           ) : pageItems.length === 0 ? (

@@ -43,10 +43,10 @@ function AdminChurches() {
     setEditOpen(true);
   };
 
-  const changed = hasChanges(
-    { name, address },
-    editTargetm[("name", "address")],
-  );
+  const changed = hasChanges({ name, address }, editTarget, [
+    "name",
+    "address",
+  ]);
 
   const handleSave = async () => {
     setError("");

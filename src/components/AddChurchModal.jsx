@@ -48,7 +48,7 @@ function AddChurchModal({ isOpen, onClose, onChurchAdded }) {
       <h2 className="text-blue-700 font-bold text-lg mb-4">ADD CHURCH</h2>
 
       {error && (
-        <div className="bg-red-50 text-red-700 text-sm rounded px-3 py-2 mb4">
+        <div className="bg-red-50 text-red-700 text-sm rounded px-3 py-2 mb-4">
           {error}
         </div>
       )}

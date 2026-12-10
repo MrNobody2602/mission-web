@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 // import api from "../api/axios";
 import AddChurchModal from "./AddChurchModal";
 import ChurchComboBox from "./ChurchComboBox";
-// import { DESIGNATIONS } from "../constants/designations";
+import { DESIGNATIONS } from "../constants/designations";
 
 function DelegateFields({
   delegate,
@@ -51,17 +51,11 @@ function DelegateFields({
             }
           >
             <option value="">Designation</option>
-            <option value="Pastor">Pastor</option>
-            <option value="Pwife">Pastor's Wife</option>
-            <option value="PtrK">Pastor's Kid</option>
-            <option value="Missionary">Missionary</option>
-            <option value="Mwife">Missionary's Wife</option>
-            <option value="MsK">Missionary's Kid</option>
-            <option value="LadyM">Lady Missionary</option>
-            <option value="BS">Bible Student</option>
-            <option value="ChW">Church Worker</option>
-            <option value="Staff">Staff</option>
-            <option value="ChM">Church Member</option>
+            {Object.entries(DESIGNATIONS).map(([code, label]) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
           </select>
           {errors[`delegates.${index}.designation`] && (
             <p className="text-red-600 text-sm mt-1">

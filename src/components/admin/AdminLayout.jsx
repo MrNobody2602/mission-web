@@ -101,7 +101,7 @@ function AdminLayout() {
     <>
       <nav className="flex-1 px-6 space-y-4 overflow-y-auto">
         <div>
-          <p className="px-3 mt-6 text-xs font-semibold text-gray-400 uppercase tracking-wde mb-2">
+          <p className="px-3 mt-6 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
             Home
           </p>
           <NavLink
@@ -316,7 +316,7 @@ function AdminLayout() {
             <Menu size={22} />
           </button>
           <div className="flex items-center gap-2 min-w-0">
-            <img src="../../winbc.png" alt="Church Logo" className="w-7 h-7" />
+            <img src="/winbc.png" alt="Church Logo" className="w-7 h-7" />
             <span className="font-semibold text-slate-800 tracking-tight text-lg">
               World In Need Baptist Church{" "}
               <span className="font-normal text-slate-500">Admin</span>

@@ -179,7 +179,7 @@ function RegistrationForm() {
       if (error.response && error.response.status === 422) {
         setErrors(error.response.data.errors);
       } else {
-        showToast("Something went wrong. Please try again.", "errors");
+        showToast("Something went wrong. Please try again.", "error");
       }
     } finally {
       setSubmitting(false);

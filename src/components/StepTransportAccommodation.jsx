@@ -72,7 +72,7 @@ function StepTransportAccommodation({ formData, updateField, errors }) {
           rows={4}
           maxLength={200}
           placeholder="Additional notes for Accommodation or Transportation."
-          value={FormData.notes}
+          value={formData.notes}
           onChange={(e) => updateField("notes", e.target.value)}
         />
         <p className="text-xs text-gray-400 mt-1 text-right">
