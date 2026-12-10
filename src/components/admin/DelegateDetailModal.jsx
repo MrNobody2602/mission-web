@@ -61,7 +61,7 @@ function DelegateDetailModal({
         medical_provided: form.medical_provided,
         notes: form.notes,
       });
-      const updatedData = response.data;
+      const updatedData = { ...delegate, ...response.data };
       setForm(updatedData);
       setOriginal(updatedData);
       onUpdated(updatedData);

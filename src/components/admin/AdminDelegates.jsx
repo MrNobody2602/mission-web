@@ -59,7 +59,9 @@ function AdminDelegates() {
   const [detailMode, setDetailMode] = useState("view");
 
   const handleDelegateUpdated = (updated) => {
-    setDelegates(delegates.map((d) => (d.id === updated.id ? updated : d)));
+    setDelegates((prev) =>
+      prev.map((d) => (d.id === updated.id ? { ...d, ...updated } : d)),
+    );
   };
 
   useEffect(() => {

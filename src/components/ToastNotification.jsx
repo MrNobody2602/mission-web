@@ -24,7 +24,7 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
 
-      <div className="fixed top-4 right-4 z-50 flex flex-col">
+      <div className="fixed top-4 right-4 z-50 flex flex-col gap-2">
         {toasts.map((toast) => (
           <div
             key={toast.id}
@@ -32,7 +32,7 @@ export function ToastProvider({ children }) {
             ${toast.type === "error" ? "bg-red-600" : "bg-green-600"}
             ${
               toast.leaving
-                ? "opacity-0 translate-x-4"
+                ? "transition opacity-0 translate-x-4"
                 : "opacity-100 translate-x-0"
             }
             `}

@@ -39,7 +39,7 @@ function VolunteerEditModal({ volunteer, isOpen, onClose, onUpdated }) {
         nickname: form.nickname,
         contact_number: form.contact_number,
       });
-      const updatedData = response.data;
+      const updatedData = { ...volunteer, ...response.data };
       setForm(updatedData);
       onUpdated(updatedData);
       showToast("Volunteer updated successfully!");
